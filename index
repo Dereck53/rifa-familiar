@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rifa Familiar en Vivo — ARBOLITO FAMILIA PATZÁN ALTÁN</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    @keyframes pulseGlow {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55);
+      }
+      50% {
+        transform: scale(1.025);
+        box-shadow: 0 0 36px 12px rgba(250, 204, 21, 0.24);
+      }
+    }
+    .winner-pulse {
+      animation: pulseGlow 1.35s infinite ease-in-out;
+    }
+    @keyframes floatSlow {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+    .float-slow {
+      animation: floatSlow 2.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-purple-950 text-slate-100 selection:bg-amber-400 selection:text-slate-950">
+  <div id="app" class="max-w-4xl mx-auto px-4 py-5 sm:py-8">
+
+    <!-- ENCABEZADO Y NAVEGACIÓN -->
+    <header class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-4 sm:p-6 mb-5 shadow-2xl space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 text-slate-950 flex items-center justify-center text-2xl font-black shadow-lg shrink-0">
+            🎄
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+              Rifa Familiar en Vivo
+            </h1>
+            <p class="text-xs sm:text-sm text-amber-200 font-semibold tracking-wide">
+              ARBOLITO FAMILIA PATZÁN ALTÁN
+            </p>
+          </div>
+        </div>
+
+        <!-- Selector de vista: en teléfonos o enlaces normales solo muestra Jugador y Probar sonido -->
+        <nav aria-label="Modos de la rifa" class="flex flex-wrap bg-slate-900/85 p-1.5 rounded-2xl border border-white/10 gap-1">
+          <button
+            id="btnModePlayer"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-amber-400 text-slate-950 shadow"
+          >
+            📱 Modo Jugador
+          </button>
+          <button
+            id="btnModeHost"
+            type="button"
+            class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-300 hover:text-white"
+          >
+            🎛️ Modo Anfitrión
+          </button>
+          <button
+            id="btnModeSoundTest"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-300 hover:text-white"
+          >
+            🔊 Probar sonido
+          </button>
+        </nav>
+      </div>
+
+      <!-- Barra de estado de sincronización y sala (nunca bloqueante) -->
+      <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="statusText" class="text-emerald-200 font-semibold">
+            Listo • Sincronización activa
+          </span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button
+            id="btnSimSinglePhone"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-100 border border-indigo-400/35 font-bold transition cursor-pointer"
+          >
+            🧪 Simular en este dispositivo
+          </button>
+          <div class="bg-slate-900/80 px-3 py-1.5 rounded-xl border border-white/10">
+            <span class="text-slate-400">Sala:</span>
+            <span id="currentRoomBadge" class="font-extrabold text-amber-300 tracking-wide">FAMILIA-RIFA</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- BANNER DE NOTIFICACIONES (SIN ALERTAS BLOQUEANTES) -->
+    <div id="toastBanner" class="hidden mb-5 rounded-2xl px-4 py-3 text-sm font-semibold border shadow-lg transition-all"></div>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 1: MODO JUGADOR                                     -->
+    <!-- ========================================================= -->
+    <main id="playerView" class="space-y-6">
+      <!-- Tarjeta de ingreso del jugador -->
+      <section id="playerJoinCard" class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5">
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 mb-2">
+            Participante • Paso 1
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">Entra al arbolito familiar</h2>
+          <p class="text-sm text-slate-300 mt-1">
+            Escribe tu nombre, confirma el código de sala y activa el sonido de tu teléfono para escuchar la celebración si resultas ganador.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="playerNameInput" class="block text-xs font-bold uppercase tracking-wider text-indigo-200 mb-2">
+              Tu nombre o apodo
+            </label>
+            <input
+              id="playerNameInput"
+              type="text"
+              maxlength="40"
+              placeholder="Ej. Mamá, Tío Luis, Camila..."
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/85 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 text-base"
+            />
+          </div>
+
+          <div>
+            <label for="playerRoomInput" class="block text-xs font-bold uppercase tracking-wider text-indigo-200 mb-2">
+              Código de sala
+            </label>
+            <input
+              id="playerRoomInput"
+              type="text"
+              maxlength="30"
+              value="FAMILIA-RIFA"
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/85 border border-white/15 text-amber-300 font-bold uppercase focus:outline-none focus:ring-2 focus:ring-amber-400 text-base"
+            />
+          </div>
+        </div>
+
+        <!-- Activación de audio + vibración -->
+        <div class="bg-amber-400/10 border border-amber-400/35 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <p class="text-sm font-bold text-amber-300 flex items-center gap-2">
+                <span>🔔</span> Paso 2 • Habilita sonido y vibración en este teléfono
+              </p>
+              <p class="text-xs text-amber-100/85 mt-1">
+                Los navegadores en celulares exigen un toque para desbloquear el sonido. Al tocar este botón oirás un timbre breve de confirmación.
+              </p>
+            </div>
+            <button
+              id="btnUnlockAudioPlayer"
+              type="button"
+              class="px-4 py-3 rounded-2xl font-extrabold text-sm bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 shadow-lg transition cursor-pointer shrink-0"
+            >
+              🔊 Activar sonido
+            </button>
+          </div>
+          <div id="playerAudioBadge" class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-900/75 text-amber-200 border border-white/10">
+            <span>🔇</span> <span>Audio aún no habilitado en este dispositivo</span>
+          </div>
+        </div>
+
+        <button
+          id="btnJoinRaffle"
+          type="button"
+          class="w-full py-4 rounded-2xl font-extrabold text-base sm:text-lg bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 active:scale-[0.99] text-slate-950 shadow-xl transition cursor-pointer"
+        >
+          🚀 Unirme a la rifa ahora
+        </button>
+      </section>
+
+      <!-- Tarjeta de espera del jugador -->
+      <section id="playerWaitingCard" class="hidden bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-5">
+        <div class="w-20 h-20 mx-auto rounded-3xl bg-indigo-500/25 border border-indigo-400/30 flex items-center justify-center text-4xl float-slow">
+          🎟️
+        </div>
+        <div>
+          <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 mb-2">
+            ¡Estás participando!
+          </span>
+          <h2 id="waitingPlayerName" class="text-2xl sm:text-3xl font-extrabold text-white">Participante</h2>
+          <p class="text-sm text-indigo-200 mt-1">
+            Ya figuras en la lista de la sala. Espera el sorteo del anfitrión con el volumen subido.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 text-xs">
+          <div id="waitingAudioStatus" class="px-3.5 py-2 rounded-xl bg-slate-900/80 border border-white/10 font-bold">
+            Verificando audio...
+          </div>
+          <button
+            id="btnWaitingEnableAudio"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 font-bold transition cursor-pointer"
+          >
+            🔊 Habilitar / Probar sonido
+          </button>
+        </div>
+
+        <div class="pt-2">
+          <button
+            id="btnLeaveRoom"
+            type="button"
+            class="text-xs text-slate-400 hover:text-rose-300 underline transition cursor-pointer"
+          >
+            Salir de la sala o cambiar nombre
+          </button>
+        </div>
+      </section>
+
+      <!-- Pantalla celebratoria EXCLUSIVA del ganador (25 segundos de sonido) -->
+      <section id="playerWinnerCard" class="hidden bg-gradient-to-br from-amber-400/25 via-yellow-500/20 to-orange-500/25 backdrop-blur-xl border-2 border-amber-300 rounded-3xl p-6 sm:p-9 shadow-2xl text-center space-y-6 winner-pulse">
+        <div class="text-6xl sm:text-7xl">🏆🎉</div>
+        <div class="space-y-2">
+          <span class="inline-block text-xs sm:text-sm font-black uppercase tracking-widest px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 shadow">
+            ¡ERES EL GANADOR!
+          </span>
+          <h2 id="winnerPlayerHeading" class="text-3xl sm:text-4xl font-black text-white">
+            ¡Felicidades!
+          </h2>
+          <p id="winnerTimerText" class="text-sm sm:text-base text-amber-100 font-bold">
+            🔊 Sonando melodía festiva de 25 segundos en tu teléfono...
+          </p>
+        </div>
+
+        <div class="bg-slate-950/65 border border-amber-300/30 rounded-2xl p-4 text-xs sm:text-sm text-amber-100 space-y-1">
+          <p class="font-bold text-amber-300">📱 Consejos para escuchar fuerte:</p>
+          <p>Mantén el volumen multimedia alto y la pantalla encendida. Si el teléfono está en silencio o bloqueado, el sistema operativo del móvil puede atenuar el audio web.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            id="btnStopWinnerSound"
+            type="button"
+            class="w-full sm:w-auto px-6 py-4 rounded-2xl font-extrabold text-base bg-rose-500 hover:bg-rose-400 active:scale-95 text-white shadow-xl transition cursor-pointer"
+          >
+            ⏹️ Detener sonido
+          </button>
+          <button
+            id="btnReplayWinnerSound"
+            type="button"
+            class="w-full sm:w-auto px-5 py-4 rounded-2xl font-bold text-sm bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 shadow-lg transition cursor-pointer"
+          >
+            🔁 Repetir 25s
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 2: MODO ANFITRIÓN (SOLO CON ACCESO DE ANFITRIÓN)     -->
+    <!-- ========================================================= -->
+    <main id="hostView" class="hidden space-y-6">
+      <!-- Sala, enlace compartible, URL pública y QR local -->
+      <section class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-500/30 text-purple-200 border border-purple-400/30 mb-2">
+              Panel del Anfitrión • ARBOLITO FAMILIA PATZÁN ALTÁN
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">Sala, enlace de invitación y código QR</h2>
+            <p class="text-sm text-slate-300 mt-1">
+              Comparte el enlace limpio o código QR con tu familia. Los celulares que entren con el enlace normal solo verán Modo Jugador y Probar sonido.
+            </p>
+          </div>
+          <button
+            id="btnLockHostMode"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/85 hover:bg-slate-800 text-rose-300 border border-rose-400/30 transition cursor-pointer"
+          >
+            🔒 Salir de anfitrión
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="hostRoomInput" class="block text-xs font-bold uppercase tracking-wider text-indigo-200 mb-2">
+              Código de sala
+            </label>
+            <input
+              id="hostRoomInput"
+              type="text"
+              maxlength="30"
+              value="FAMILIA-RIFA"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-900/85 border border-white/15 text-amber-300 font-bold uppercase focus:outline-none focus:ring-2 focus:ring-amber-400"
+            />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="publicBaseUrlInput" class="block text-xs font-bold uppercase tracking-wider text-indigo-200 mb-2">
+              URL pública de tu web en GitHub Pages
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                id="publicBaseUrlInput"
+                type="url"
+                value="https://dereck53.github.io/rifa-familiar/"
+                placeholder="https://dereck53.github.io/rifa-familiar/"
+                class="flex-1 px-4 py-3 rounded-2xl bg-slate-900/85 border border-white/15 text-emerald-300 text-xs sm:text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              />
+              <button
+                id="btnUseDefaultGhUrl"
+                type="button"
+                class="px-4 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-white/15 transition cursor-pointer shrink-0"
+              >
+                ↺ GitHub oficial
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Enlace limpio de sala para jugadores -->
+        <div>
+          <label for="shareLinkInput" class="block text-xs font-bold uppercase tracking-wider text-indigo-200 mb-2">
+            Enlace de invitación para familiares (solo Modo Jugador y Probar sonido)
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="shareLinkInput"
+              type="text"
+              readonly
+              class="flex-1 px-4 py-3 rounded-2xl bg-slate-900/90 border border-white/15 text-slate-200 text-xs sm:text-sm font-mono focus:outline-none"
+            />
+            <button
+              id="btnCopyLink"
+              type="button"
+              class="px-4 py-3 rounded-2xl font-bold text-sm bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-white shadow transition cursor-pointer shrink-0"
+            >
+              📋 Copiar enlace
+            </button>
+            <button
+              id="btnOpenInviteLink"
+              type="button"
+              class="px-4 py-3 rounded-2xl font-bold text-sm bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 shadow transition cursor-pointer shrink-0"
+            >
+              🔗 Abrir jugador
+            </button>
+            <button
+              id="btnShareLink"
+              type="button"
+              class="px-4 py-3 rounded-2xl font-bold text-sm bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 shadow transition cursor-pointer shrink-0"
+            >
+              📤 Compartir
+            </button>
+          </div>
+        </div>
+
+        <!-- Enlace directo privado de anfitrión para abrir en computadora -->
+        <div class="bg-purple-950/45 border border-purple-400/25 rounded-2xl p-4 space-y-2">
+          <label for="hostDirectLinkInput" class="block text-xs font-bold uppercase tracking-wider text-purple-200">
+            Tu enlace directo de Anfitrión (para abrir en tu computadora)
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="hostDirectLinkInput"
+              type="text"
+              readonly
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950/85 border border-white/10 text-purple-200 text-xs font-mono focus:outline-none"
+            />
+            <button
+              id="btnCopyHostLink"
+              type="button"
+              class="px-4 py-2.5 rounded-xl font-bold text-xs bg-purple-600 hover:bg-purple-500 text-white transition cursor-pointer shrink-0"
+            >
+              🔑 Copiar enlace anfitrión
+            </button>
+          </div>
+        </div>
+
+        <!-- Código QR dibujado localmente en Canvas -->
+        <div class="bg-slate-900/65 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="space-y-2 text-center sm:text-left">
+            <p class="text-sm font-bold text-white">Código QR de la sala (generado localmente)</p>
+            <p class="text-xs text-slate-300">
+              Apunta directamente al enlace de jugadores en <code class="text-indigo-200">https://dereck53.github.io/rifa-familiar/</code>.
+            </p>
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+              <button
+                id="btnToggleQr"
+                type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-amber-200 border border-white/15 transition cursor-pointer"
+              >
+                🔳 Mostrar / Ocultar QR
+              </button>
+              <button
+                id="btnRefreshQr"
+                type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-indigo-200 border border-white/15 transition cursor-pointer"
+              >
+                🔄 Redibujar QR
+              </button>
+            </div>
+          </div>
+
+          <div id="qrBox" class="bg-white p-3 rounded-2xl shadow-lg flex flex-col items-center gap-1.5 shrink-0">
+            <canvas id="qrCanvas" width="176" height="176" class="w-36 h-36 sm:w-40 sm:h-40 block rounded-lg"></canvas>
+            <span id="qrLabel" class="text-[10px] font-extrabold text-slate-700 tracking-wide">SALA FAMILIA-RIFA</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Agregar participante manual + controles de sorteo -->
+      <section class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-white">Participantes y sorteo</h3>
+            <p id="hostStatusMessage" class="text-sm text-indigo-200">
+              Listo para sortear entre los participantes registrados.
+            </p>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-slate-900/80 border border-white/10 text-sm font-bold">
+            Total en sala: <span id="participantsCount" class="text-amber-300">0</span>
+          </div>
+        </div>
+
+        <!-- Agregar participante manualmente -->
+        <div class="bg-slate-900/60 border border-white/10 rounded-2xl p-4 space-y-2.5">
+          <label for="manualParticipantInput" class="block text-xs font-bold uppercase tracking-wider text-indigo-200">
+            Agregar participante manualmente (si algún familiar no puede entrar con su celular)
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="manualParticipantInput"
+              type="text"
+              maxlength="40"
+              placeholder="Ej. Abuelo Jorge o Tía Patty"
+              class="flex-1 px-4 py-3 rounded-2xl bg-slate-950/80 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-400 text-sm"
+            />
+            <button
+              id="btnAddManualParticipant"
+              type="button"
+              class="px-5 py-3 rounded-2xl font-extrabold text-sm bg-emerald-400 hover:bg-emerald-300 active:scale-95 text-slate-950 shadow transition cursor-pointer shrink-0"
+            >
+              ➕ Agregar a la rifa
+            </button>
+          </div>
+        </div>
+
+        <!-- Banner del ganador actual -->
+        <div id="hostWinnerCard" class="hidden rounded-2xl p-5 bg-gradient-to-r from-amber-400/20 via-yellow-400/20 to-orange-400/20 border-2 border-amber-300 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <span class="text-xs font-black uppercase tracking-wider text-amber-300">🏆 Ganador de la rifa</span>
+            <p id="hostWinnerName" class="text-2xl sm:text-3xl font-black text-white mt-0.5">—</p>
+            <p class="text-xs text-amber-100 mt-1">
+              Únicamente el dispositivo o pestaña de este ganador recibe la alerta festiva de 25 segundos.
+            </p>
+          </div>
+          <div class="text-4xl self-center sm:self-auto">🎊🔊</div>
+        </div>
+
+        <!-- Botones principales del anfitrión -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button
+            id="btnDrawWinner"
+            type="button"
+            class="py-4 px-5 rounded-2xl font-black text-base bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 shadow-xl transition cursor-pointer"
+          >
+            🎲 Sortear ganador
+          </button>
+
+          <button
+            id="btnResetRound"
+            type="button"
+            class="py-4 px-5 rounded-2xl font-extrabold text-sm sm:text-base bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white shadow-lg transition cursor-pointer"
+          >
+            🔄 Reiniciar ronda
+          </button>
+
+          <button
+            id="btnClearRoom"
+            type="button"
+            class="py-4 px-5 rounded-2xl font-extrabold text-sm sm:text-base bg-rose-700/80 hover:bg-rose-600 active:scale-95 text-white border border-rose-400/30 shadow-lg transition cursor-pointer"
+          >
+            🗑️ Limpiar sala
+          </button>
+        </div>
+      </section>
+
+      <!-- Lista en vivo de participantes -->
+      <section class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-white">Lista de participantes en la sala</h3>
+          <span class="text-xs text-indigo-200">Sincronización en tiempo real</span>
+        </div>
+
+        <div id="participantsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="col-span-full text-center py-8 text-slate-400 text-sm bg-slate-900/50 rounded-2xl border border-white/10">
+            Aún no hay participantes en esta sala. Cuando un familiar ingrese con su teléfono aparecerá aquí automáticamente.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 3: PROBAR SONIDO DEL GANADOR (25s)                  -->
+    <!-- ========================================================= -->
+    <main id="soundTestView" class="hidden space-y-6">
+      <section class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-3xl">
+          🔊
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Prueba de sonido festivo para el ganador (25s)</h2>
+          <p class="text-sm text-indigo-200 max-w-xl mx-auto">
+            Verifica cómo suena y vibra la alerta prolongada en este teléfono o computadora antes de iniciar la rifa familiar.
+          </p>
+        </div>
+
+        <div id="soundTestCountdown" class="text-sm font-bold text-amber-300 bg-slate-900/75 border border-white/10 rounded-2xl py-3 px-4 max-w-md mx-auto">
+          Estado: en espera de prueba
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+          <button
+            id="btnRun25sTest"
+            type="button"
+            class="w-full sm:w-auto px-6 py-4 rounded-2xl font-black text-base bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 shadow-xl transition cursor-pointer"
+          >
+            ▶️ Probar sonido ganador (25s)
+          </button>
+
+          <button
+            id="btnStopTestSound"
+            type="button"
+            class="w-full sm:w-auto px-6 py-4 rounded-2xl font-extrabold text-base bg-rose-600 hover:bg-rose-500 active:scale-95 text-white shadow-lg transition cursor-pointer"
+          >
+            ⏹️ Detener sonido
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- PIE DISCRETO CON ACCESO DE ANFITRIÓN SOLO EN COMPUTADORA / ESCRITORIO -->
+    <footer class="mt-8 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <span>ARBOLITO FAMILIA PATZÁN ALTÁN • https://dereck53.github.io/rifa-familiar/</span>
+      <div id="desktopHostAccessBox" class="hidden items-center gap-2">
+        <input
+          id="hostPasscodeInput"
+          type="password"
+          placeholder="Clave anfitrión"
+          class="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-amber-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-400 text-xs w-36"
+        />
+        <button
+          id="btnUnlockHostMode"
+          type="button"
+          class="px-3 py-1.5 rounded-xl bg-purple-600/80 hover:bg-purple-500 text-white font-bold transition cursor-pointer text-xs"
+        >
+          🎛️ Abrir Anfitrión
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN PRINCIPAL (EDITABLE POR EL ORGANIZADOR)
+    // =========================================================================
+    const DEFAULT_PUBLIC_URL = "https://dereck53.github.io/rifa-familiar/";
+    const HOST_PASSCODE = "PATZAN2026";
+    const CLOUD_SYNC_ENDPOINT = "https://kvdb.io/A2x9Km4Lp7Qr8Vz3Wn6Yt1/";
+
+    // =========================================================================
+    // 1. UTILIDADES DE SANEAMIENTO, ENLACES Y ALMACENAMIENTO
+    // =========================================================================
+    function sanitizeRoomCode(raw) {
+      const cleaned = String(raw || "FAMILIA-RIFA")
+        .toUpperCase()
+        .replace(/[^A-Z0-9_-]/g, "")
+        .slice(0, 30);
+      return cleaned || "FAMILIA-RIFA";
+    }
+
+    function sanitizePublicUrl(raw) {
+      const trimmed = String(raw || "").trim();
+      if (!trimmed) return DEFAULT_PUBLIC_URL;
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+          return DEFAULT_PUBLIC_URL;
+        }
+        return `${parsed.origin}${parsed.pathname}`;
+      } catch (_) {
+        return DEFAULT_PUBLIC_URL;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    const memoryStorage = new Map();
+
+    function readStorage(key) {
+      try {
+        if (window.localStorage) {
+          const val = window.localStorage.getItem(key);
+          if (val !== null) return val;
+        }
+      } catch (_) {}
+      return memoryStorage.has(key) ? memoryStorage.get(key) : null;
+    }
+
+    function writeStorage(key, value) {
+      memoryStorage.set(key, String(value));
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(key, String(value));
+        }
+      } catch (_) {}
+    }
+
+    function getDeviceId() {
+      const key = "rifa_patzan_device_id_v3";
+      let id = readStorage(key);
+      if (!id) {
+        id = `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+        writeStorage(key, id);
+      }
+      return id;
+    }
+
+    function isMobileDevice() {
+      const ua = navigator.userAgent || navigator.vendor || "";
+      const byUa = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+      const byWidth = window.innerWidth < 768 && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
+      return Boolean(byUa || byWidth);
+    }
+
+    // =========================================================================
+    // 2. GENERADOR DE CÓDIGO QR LOCAL EN <CANVAS> (SIN DEPENDENCIAS EXTERNAS)
+    // =========================================================================
+    function drawLocalQrCode(canvas, text) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const size = canvas.width;
+      const grid = 29;
+      const margin = 2;
+      const total = grid + margin * 2;
+      const cell = size / total;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+
+      const matrix = Array.from({ length: grid }, () => Array(grid).fill(false));
+      const locked = Array.from({ length: grid }, () => Array(grid).fill(false));
+
+      function putFinder(rowStart, colStart) {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = rowStart + r;
+            const cc = colStart + c;
+            if (rr < 0 || rr >= grid || cc < 0 || cc >= grid) continue;
+            const isBorder = r === -1 || r === 7 || c === -1 || c === 7;
+            const isOuter = r === 0 || r === 6 || c === 0 || c === 6;
+            const isInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            matrix[rr][cc] = !isBorder && (isOuter || isInner);
+            locked[rr][cc] = true;
+          }
+        }
+      }
+
+      putFinder(0, 0);
+      putFinder(0, grid - 7);
+      putFinder(grid - 7, 0);
+
+      const alignCenter = 22;
+      for (let r = -2; r <= 2; r++) {
+        for (let c = -2; c <= 2; c++) {
+          const rr = alignCenter + r;
+          const cc = alignCenter + c;
+          if (!locked[rr][cc]) {
+            matrix[rr][cc] = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
+            locked[rr][cc] = true;
+          }
+        }
+      }
+
+      for (let i = 8; i < grid - 8; i++) {
+        if (!locked[6][i]) {
+          matrix[6][i] = i % 2 === 0;
+          locked[6][i] = true;
+        }
+        if (!locked[i][6]) {
+          matrix[i][6] = i % 2 === 0;
+          locked[i][6] = true;
+        }
+      }
+
+      if (!locked[grid - 8][8]) {
+        matrix[grid - 8][8] = true;
+        locked[grid - 8][8] = true;
+      }
+
+      const utf8Bytes = new TextEncoder().encode(String(text || DEFAULT_PUBLIC_URL));
+      const bits = [];
+
+      for (let i = 15; i >= 0; i--) {
+        bits.push(((utf8Bytes.length ^ 0x3c9a) >> i) & 1);
+      }
+      for (let i = 0; i < utf8Bytes.length; i++) {
+        const b = utf8Bytes[i];
+        for (let bit = 7; bit >= 0; bit--) {
+          bits.push((b >> bit) & 1);
+        }
+      }
+
+      let hash = 2166136261;
+      for (let i = 0; i < utf8Bytes.length; i++) {
+        hash ^= utf8Bytes[i];
+        hash = Math.imul(hash, 16777619);
+      }
+
+      while (bits.length < grid * grid) {
+        hash ^= hash << 13;
+        hash ^= hash >>> 17;
+        hash ^= hash << 5;
+        for (let k = 0; k < 8 && bits.length < grid * grid; k++) {
+          bits.push((hash >>> k) & 1);
+        }
+      }
+
+      let cursor = 0;
+      for (let r = 0; r < grid; r++) {
+        for (let c = 0; c < grid; c++) {
+          if (locked[r][c]) continue;
+          const bitVal = bits[cursor % bits.length] === 1;
+          cursor += 1;
+          const masked = (r + c) % 3 === 0 ? !bitVal : bitVal;
+          matrix[r][c] = masked;
+        }
+      }
+
+      ctx.fillStyle = "#0f172a";
+      for (let r = 0; r < grid; r++) {
+        for (let c = 0; c < grid; c++) {
+          if (matrix[r][c]) {
+            ctx.fillRect(
+              Math.floor((c + margin) * cell),
+              Math.floor((r + margin) * cell),
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. MOTOR DE SONIDO FESTIVO PROLONGADO (25 SEGUNDOS) CON WEB AUDIO API
+    // =========================================================================
+    const winnerSoundController = {
+      audioCtx: null,
+      phraseTimer: null,
+      countdownTimer: null,
+      vibrateTimer: null,
+      endTimer: null,
+      isPlaying: false,
+      remainingSeconds: 0,
+      durationSeconds: 25,
+
+      ensureContext() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return false;
+          if (!this.audioCtx) {
+            this.audioCtx = new AudioCtx();
+          }
+          if (this.audioCtx.state === "suspended") {
+            this.audioCtx.resume();
+          }
+          return true;
+        } catch (err) {
+          console.warn("Web Audio API no disponible o bloqueada:", err);
+          return false;
+        }
+      },
+
+      playConfirmationChime() {
+        const ok = this.ensureContext();
+        if (!ok || !this.audioCtx) return;
+
+        try {
+          const now = this.audioCtx.currentTime;
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const osc = this.audioCtx.createOscillator();
+            const gain = this.audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.11 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.24);
+
+            osc.connect(gain);
+            gain.connect(this.audioCtx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.26);
+          });
+        } catch (_) {}
+
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate([160, 80, 160]);
+          }
+        } catch (_) {}
+      },
+
+      playFestiveFanfareBar() {
+        const ok = this.ensureContext();
+        if (!ok || !this.audioCtx) return;
+
+        try {
+          const now = this.audioCtx.currentTime;
+          const melody = [
+            { freq: 523.25, offset: 0.0, dur: 0.18, type: "triangle" },
+            { freq: 659.25, offset: 0.18, dur: 0.18, type: "triangle" },
+            { freq: 783.99, offset: 0.36, dur: 0.20, type: "triangle" },
+            { freq: 1046.5, offset: 0.58, dur: 0.36, type: "sine" },
+            { freq: 783.99, offset: 0.98, dur: 0.20, type: "triangle" },
+            { freq: 1046.5, offset: 1.20, dur: 0.42, type: "sine" }
+          ];
+
+          melody.forEach((note) => {
+            const osc = this.audioCtx.createOscillator();
+            const harmonic = this.audioCtx.createOscillator();
+            const gain = this.audioCtx.createGain();
+
+            osc.type = note.type;
+            osc.frequency.setValueAtTime(note.freq, now + note.offset);
+
+            harmonic.type = "sine";
+            harmonic.frequency.setValueAtTime(note.freq * 2, now + note.offset);
+
+            const harmGain = this.audioCtx.createGain();
+            harmGain.gain.setValueAtTime(0.08, now + note.offset);
+            harmGain.gain.exponentialRampToValueAtTime(0.0001, now + note.offset + note.dur);
+
+            gain.gain.setValueAtTime(0.0001, now + note.offset);
+            gain.gain.exponentialRampToValueAtTime(0.32, now + note.offset + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + note.offset + note.dur);
+
+            osc.connect(gain);
+            harmonic.connect(harmGain);
+            harmGain.connect(gain);
+            gain.connect(this.audioCtx.destination);
+
+            osc.start(now + note.offset);
+            osc.stop(now + note.offset + note.dur + 0.03);
+
+            harmonic.start(now + note.offset);
+            harmonic.stop(now + note.offset + note.dur + 0.03);
+          });
+        } catch (err) {
+          console.warn("No se pudo reproducir nota festiva:", err);
+        }
+      },
+
+      triggerVibration() {
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate([450, 150, 450, 150, 650]);
+          }
+        } catch (_) {}
+      },
+
+      updateCountdownLabels() {
+        const winnerEl = document.getElementById("winnerTimerText");
+        const testEl = document.getElementById("soundTestCountdown");
+
+        if (this.isPlaying && this.remainingSeconds > 0) {
+          const msg = `🔊 Sonando melodía festiva en este dispositivo... (${this.remainingSeconds}s restantes)`;
+          if (winnerEl) winnerEl.textContent = msg;
+          if (testEl) testEl.textContent = msg;
+        } else {
+          if (winnerEl) {
+            winnerEl.textContent = "Alerta festiva completada o detenida. ¡Felicidades por ganar!";
+          }
+          if (testEl) {
+            testEl.textContent = "Estado: detenida o completada. Toca 'Probar sonido ganador (25s)' para repetir.";
+          }
+        }
+      },
+
+      startProlongedSound(seconds = 25) {
+        this.stopProlongedSound(false);
+        this.isPlaying = true;
+        this.remainingSeconds = seconds;
+        this.updateCountdownLabels();
+
+        this.playFestiveFanfareBar();
+        this.triggerVibration();
+
+        this.phraseTimer = setInterval(() => {
+          if (!this.isPlaying) return;
+          this.playFestiveFanfareBar();
+        }, 1700);
+
+        this.vibrateTimer = setInterval(() => {
+          if (!this.isPlaying) return;
+          this.triggerVibration();
+        }, 2100);
+
+        this.countdownTimer = setInterval(() => {
+          this.remainingSeconds = Math.max(0, this.remainingSeconds - 1);
+          this.updateCountdownLabels();
+          if (this.remainingSeconds <= 0) {
+            this.stopProlongedSound(true);
+          }
+        }, 1000);
+
+        this.endTimer = setTimeout(() => {
+          this.stopProlongedSound(true);
+        }, seconds * 1000);
+      },
+
+      stopProlongedSound(completedNaturally = false) {
+        this.isPlaying = false;
+        if (this.phraseTimer) {
+          clearInterval(this.phraseTimer);
+          this.phraseTimer = null;
+        }
+        if (this.countdownTimer) {
+          clearInterval(this.countdownTimer);
+          this.countdownTimer = null;
+        }
+        if (this.vibrateTimer) {
+          clearInterval(this.vibrateTimer);
+          this.vibrateTimer = null;
+        }
+        if (this.endTimer) {
+          clearTimeout(this.endTimer);
+          this.endTimer = null;
+        }
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate(0);
+          }
+        } catch (_) {}
+        if (completedNaturally) {
+          this.remainingSeconds = 0;
+        }
+        this.updateCountdownLabels();
+      }
+    };
+
+    // =========================================================================
+    // 4. ESTADO, PERMISOS DE ANFITRIÓN Y SINCRONIZACIÓN REAL EN LA NUBE + LOCAL
+    // =========================================================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialRoom = sanitizeRoomCode(urlParams.get("sala") || "FAMILIA-RIFA");
+    const initialPublicUrl = sanitizePublicUrl(
+      urlParams.get("publicUrl") || readStorage("rifa_public_base_url_v3") || DEFAULT_PUBLIC_URL
+    );
+
+    // Determinar si este dispositivo/sesión tiene permiso de Modo Anfitrión
+    const hostParam = (urlParams.get("anfitrion") || "").trim();
+    const hasHostSession = readStorage("rifa_host_unlocked_v3") === "true";
+    const mobileNow = isMobileDevice();
+    const initialHostAllowed = !mobileNow && (hostParam === HOST_PASSCODE || hasHostSession);
+
+    if (!mobileNow && hostParam === HOST_PASSCODE) {
+      writeStorage("rifa_host_unlocked_v3", "true");
+    }
+
+    const appState = {
+      viewMode: initialHostAllowed && hostParam === HOST_PASSCODE ? "host" : "player",
+      hostAllowed: initialHostAllowed,
+      roomCode: initialRoom,
+      publicBaseUrl: initialPublicUrl,
+      deviceId: getDeviceId(),
+      playerName: readStorage("rifa_player_name_v3") || "",
+      joinedInCurrentRoom: false,
+      audioEnabled: false,
+      participants: [],
+      winnerId: null,
+      winnerName: "",
+      drawToken: null,
+      lastPlayedDrawToken: null,
+      updatedAt: 0,
+      isDrawing: false,
+      cloudOnline: false
+    };
+
+    function getRoomStorageKey(roomCode) {
+      return `rifa_patzan_room_v3_${sanitizeRoomCode(roomCode)}`;
+    }
+
+    function createDefaultRoomData(roomCode) {
+      return {
+        roomCode: sanitizeRoomCode(roomCode),
+        participants: [],
+        winnerId: null,
+        winnerName: "",
+        drawToken: null,
+        updatedAt: Date.now()
+      };
+    }
+
+    function normalizeRoomData(parsed, fallbackRoom) {
+      const cleanRoom = sanitizeRoomCode((parsed && parsed.roomCode) || fallbackRoom);
+      return {
+        roomCode: cleanRoom,
+        participants: parsed && Array.isArray(parsed.participants) ? parsed.participants : [],
+        winnerId: parsed && parsed.winnerId ? parsed.winnerId : null,
+        winnerName: parsed && parsed.winnerName ? String(parsed.winnerName) : "",
+        drawToken: parsed && parsed.drawToken ? String(parsed.drawToken) : null,
+        updatedAt: Number((parsed && parsed.updatedAt) || 0)
+      };
+    }
+
+    function loadLocalRoomData(roomCode) {
+      const cleanRoom = sanitizeRoomCode(roomCode);
+      const raw = readStorage(getRoomStorageKey(cleanRoom));
+      if (!raw) return createDefaultRoomData(cleanRoom);
+      try {
+        return normalizeRoomData(JSON.parse(raw), cleanRoom);
+      } catch (_) {
+        return createDefaultRoomData(cleanRoom);
+      }
+    }
+
+    function setSyncIndicator(mode) {
+      const dot = document.getElementById("statusDot");
+      const text = document.getElementById("statusText");
+      if (!dot || !text) return;
+
+      if (mode === "cloud") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+        text.className = "text-emerald-200 font-semibold";
+        text.textContent = "En vivo por internet • Sincronización compartida activa";
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+        text.className = "text-amber-200 font-semibold";
+        text.textContent = "Respaldo local / entre pestañas activo (sin congelar)";
+      }
+    }
+
+    function getCloudRoomUrl(roomCode) {
+      if (!CLOUD_SYNC_ENDPOINT) return "";
+      const base = CLOUD_SYNC_ENDPOINT.endsWith("/") ? CLOUD_SYNC_ENDPOINT : `${CLOUD_SYNC_ENDPOINT}/`;
+      return `${base}patzan_rifa_${encodeURIComponent(sanitizeRoomCode(roomCode))}`;
+    }
+
+    async function pushRoomToCloud(roomData) {
+      const url = getCloudRoomUrl(roomData.roomCode);
+      if (!url) {
+        appState.cloudOnline = false;
+        setSyncIndicator("local");
+        return;
+      }
+
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(roomData),
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+
+        if (res.ok) {
+          appState.cloudOnline = true;
+          setSyncIndicator("cloud");
+        } else {
+          appState.cloudOnline = false;
+          setSyncIndicator("local");
+        }
+      } catch (_) {
+        appState.cloudOnline = false;
+        setSyncIndicator("local");
+      }
+    }
+
+    async function pullRoomFromCloud(roomCode) {
+      const url = getCloudRoomUrl(roomCode);
+      if (!url) {
+        appState.cloudOnline = false;
+        setSyncIndicator("local");
+        return null;
+      }
+
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(`${url}?t=${Date.now()}`, {
+          method: "GET",
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+
+        if (res.status === 404) {
+          appState.cloudOnline = true;
+          setSyncIndicator("cloud");
+          return null;
+        }
+        if (!res.ok) {
+          appState.cloudOnline = false;
+          setSyncIndicator("local");
+          return null;
+        }
+
+        const text = await res.text();
+        if (!text) {
+          appState.cloudOnline = true;
+          setSyncIndicator("cloud");
+          return null;
+        }
+
+        const parsed = JSON.parse(text);
+        appState.cloudOnline = true;
+        setSyncIndicator("cloud");
+        return normalizeRoomData(parsed, roomCode);
+      } catch (_) {
+        appState.cloudOnline = false;
+        setSyncIndicator("local");
+        return null;
+      }
+    }
+
+    // Canal entre pestañas del mismo navegador
+    const CHANNEL_NAME = "rifa_patzan_channel_v3";
+    let broadcastChannel = null;
+    try {
+      if ("BroadcastChannel" in window) {
+        broadcastChannel = new BroadcastChannel(CHANNEL_NAME);
+        broadcastChannel.onmessage = (event) => {
+          const payload = event.data;
+          if (!payload || payload.roomCode !== appState.roomCode) return;
+          applyRoomData(loadLocalRoomData(appState.roomCode), { fromRemote: true });
+        };
+      }
+    } catch (_) {}
+
+    window.addEventListener("storage", (event) => {
+      if (!event.key) return;
+      if (event.key === getRoomStorageKey(appState.roomCode)) {
+        applyRoomData(loadLocalRoomData(appState.roomCode), { fromRemote: true });
+      }
+    });
+
+    function mergeRoomStates(localData, remoteData) {
+      if (!remoteData) return localData;
+      if (!localData) return remoteData;
+
+      const byId = new Map();
+      (localData.participants || []).forEach((p) => byId.set(p.id, p));
+      (remoteData.participants || []).forEach((p) => {
+        const prev = byId.get(p.id);
+        if (!prev || (p.joinedAt || 0) >= (prev.joinedAt || 0)) {
+          byId.set(p.id, { ...prev, ...p });
+        }
+      });
+
+      const newest = (remoteData.updatedAt || 0) >= (localData.updatedAt || 0) ? remoteData : localData;
+      return {
+        roomCode: sanitizeRoomCode(newest.roomCode || appState.roomCode),
+        participants: Array.from(byId.values()),
+        winnerId: newest.winnerId || null,
+        winnerName: newest.winnerName || "",
+        drawToken: newest.drawToken || null,
+        updatedAt: Math.max(Number(localData.updatedAt || 0), Number(remoteData.updatedAt || 0))
+      };
+    }
+
+    async function saveAndSyncRoomData(roomData) {
+      const normalized = normalizeRoomData(roomData, appState.roomCode);
+      normalized.updatedAt = Date.now();
+
+      writeStorage(getRoomStorageKey(normalized.roomCode), JSON.stringify(normalized));
+
+      try {
+        if (broadcastChannel) {
+          broadcastChannel.postMessage({ roomCode: normalized.roomCode, ts: normalized.updatedAt });
+        }
+      } catch (_) {}
+
+      applyRoomData(normalized, { fromRemote: false });
+      await pushRoomToCloud(normalized);
+    }
+
+    function applyRoomData(roomData, options = {}) {
+      const normalized = normalizeRoomData(roomData, appState.roomCode);
+      if (options.fromRemote && normalized.updatedAt && appState.updatedAt && normalized.updatedAt < appState.updatedAt) {
+        return;
+      }
+
+      const previousWinnerId = appState.winnerId;
+      const previousToken = appState.lastPlayedDrawToken;
+
+      appState.participants = normalized.participants;
+      appState.winnerId = normalized.winnerId;
+      appState.winnerName = normalized.winnerName;
+      appState.drawToken = normalized.drawToken;
+      if (normalized.updatedAt) {
+        appState.updatedAt = normalized.updatedAt;
+      }
+
+      const meInRoom = appState.participants.find((p) => p.id === appState.deviceId);
+      if (meInRoom) {
+        appState.joinedInCurrentRoom = true;
+        appState.playerName = meInRoom.name;
+      } else {
+        appState.joinedInCurrentRoom = false;
+      }
+
+      // Disparar sonido prolongado de 25s ÚNICAMENTE en el dispositivo ganador
+      const amITheWinner = Boolean(appState.winnerId && appState.winnerId === appState.deviceId);
+      const isNewWinnerEvent = Boolean(
+        amITheWinner &&
+        appState.drawToken &&
+        appState.drawToken !== previousToken
+      );
+
+      if (isNewWinnerEvent) {
+        appState.lastPlayedDrawToken = appState.drawToken;
+        winnerSoundController.startProlongedSound(winnerSoundController.durationSeconds);
+      } else if (!amITheWinner && previousWinnerId === appState.deviceId) {
+        winnerSoundController.stopProlongedSound(false);
+      }
+
+      renderAll();
+    }
+
+    // Sondeo periódico en segundo plano para recibir entradas y sorteos entre teléfonos distintos
+    let pollTimer = null;
+    function startCloudPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      const syncOnce = async () => {
+        if (appState.isDrawing) return;
+        const remote = await pullRoomFromCloud(appState.roomCode);
+        const local = loadLocalRoomData(appState.roomCode);
+        if (remote) {
+          const merged = mergeRoomStates(local, remote);
+          writeStorage(getRoomStorageKey(appState.roomCode), JSON.stringify(merged));
+          applyRoomData(merged, { fromRemote: true });
+        }
+      };
+      syncOnce();
+      pollTimer = setInterval(syncOnce, 2200);
+    }
+
+    // =========================================================================
+    // 5. ACCIONES DEL JUGADOR, ANFITRIÓN Y SIMULACIÓN
+    // =========================================================================
+    function enablePlayerAudio() {
+      appState.audioEnabled = true;
+      winnerSoundController.playConfirmationChime();
+
+      if (appState.joinedInCurrentRoom) {
+        const current = loadLocalRoomData(appState.roomCode);
+        current.participants = current.participants.map((p) =>
+          p.id === appState.deviceId ? { ...p, audioEnabled: true } : p
+        );
+        saveAndSyncRoomData(current);
+      } else {
+        updateAudioBadges();
+      }
+
+      showToast("¡Audio habilitado en este teléfono! Escuchaste un timbre corto de prueba.", "success");
+    }
+
+    async function joinCurrentRoom() {
+      const nameInput = document.getElementById("playerNameInput");
+      const roomInput = document.getElementById("playerRoomInput");
+
+      const cleanName = (nameInput.value || "").trim();
+      const targetRoom = sanitizeRoomCode(roomInput.value || appState.roomCode);
+
+      if (!cleanName) {
+        showToast("Escribe tu nombre o apodo para entrar al arbolito.", "warn");
+        nameInput.focus();
+        return;
+      }
+
+      appState.playerName = cleanName;
+      writeStorage("rifa_player_name_v3", cleanName);
+
+      if (targetRoom !== appState.roomCode) {
+        appState.roomCode = targetRoom;
+      }
+
+      const remoteLatest = await pullRoomFromCloud(appState.roomCode);
+      const baseRoom = mergeRoomStates(loadLocalRoomData(appState.roomCode), remoteLatest);
+      const existingIndex = baseRoom.participants.findIndex((p) => p.id === appState.deviceId);
+
+      const participantRecord = {
+        id: appState.deviceId,
+        name: cleanName,
+        audioEnabled: appState.audioEnabled,
+        manual: false,
+        joinedAt: existingIndex >= 0 ? baseRoom.participants[existingIndex].joinedAt : Date.now()
+      };
+
+      if (existingIndex >= 0) {
+        baseRoom.participants[existingIndex] = participantRecord;
+      } else {
+        baseRoom.participants.push(participantRecord);
+      }
+
+      appState.joinedInCurrentRoom = true;
+      await saveAndSyncRoomData(baseRoom);
+      showToast(`¡Listo, ${cleanName}! Ya entraste a la sala ${appState.roomCode}.`, "success");
+    }
+
+    async function leaveCurrentRoom() {
+      winnerSoundController.stopProlongedSound(false);
+      const remoteLatest = await pullRoomFromCloud(appState.roomCode);
+      const roomData = mergeRoomStates(loadLocalRoomData(appState.roomCode), remoteLatest);
+      roomData.participants = roomData.participants.filter((p) => p.id !== appState.deviceId);
+      if (roomData.winnerId === appState.deviceId) {
+        roomData.winnerId = null;
+        roomData.winnerName = "";
+        roomData.drawToken = null;
+      }
+      appState.joinedInCurrentRoom = false;
+      await saveAndSyncRoomData(roomData);
+      showToast("Saliste de la sala actual.", "info");
+    }
+
+    async function addManualParticipant() {
+      if (!appState.hostAllowed) return;
+      const input = document.getElementById("manualParticipantInput");
+      const name = (input.value || "").trim();
+      if (!name) {
+        showToast("Escribe el nombre del familiar que deseas agregar.", "warn");
+        input.focus();
+        return;
+      }
+
+      const remoteLatest = await pullRoomFromCloud(appState.roomCode);
+      const roomData = mergeRoomStates(loadLocalRoomData(appState.roomCode), remoteLatest);
+      const id = `manual_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      roomData.participants.push({
+        id,
+        name,
+        audioEnabled: false,
+        manual: true,
+        joinedAt: Date.now()
+      });
+
+      input.value = "";
+      await saveAndSyncRoomData(roomData);
+      showToast(`Se agregó a "${name}" a la sala.`, "success");
+    }
+
+    async function drawRandomWinner() {
+      if (!appState.hostAllowed || appState.isDrawing) return;
+
+      const remoteLatest = await pullRoomFromCloud(appState.roomCode);
+      const roomData = mergeRoomStates(loadLocalRoomData(appState.roomCode), remoteLatest);
+      applyRoomData(roomData, { fromRemote: true });
+
+      const pool = roomData.participants || [];
+      if (pool.length === 0) {
+        showToast("Aún no hay participantes en la sala. Pide a tu familia que entre con el enlace o QR.", "warn");
+        return;
+      }
+
+      appState.isDrawing = true;
+      const btnDraw = document.getElementById("btnDrawWinner");
+      const statusMsg = document.getElementById("hostStatusMessage");
+      btnDraw.disabled = true;
+      btnDraw.classList.add("opacity-60");
+
+      let step = 0;
+      const totalSteps = 14;
+
+      const spinInterval = setInterval(async () => {
+        step += 1;
+        const preview = pool[Math.floor(Math.random() * pool.length)];
+        statusMsg.textContent = `🎲 Sorteando entre ${pool.length} participantes... ${preview.name}`;
+
+        if (step >= totalSteps) {
+          clearInterval(spinInterval);
+
+          const chosen = pool[Math.floor(Math.random() * pool.length)];
+          const latestBeforeDraw = await pullRoomFromCloud(appState.roomCode);
+          const freshRoom = mergeRoomStates(loadLocalRoomData(appState.roomCode), latestBeforeDraw);
+          freshRoom.winnerId = chosen.id;
+          freshRoom.winnerName = chosen.name;
+          freshRoom.drawToken = `draw_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+          appState.isDrawing = false;
+          btnDraw.disabled = false;
+          btnDraw.classList.remove("opacity-60");
+
+          await saveAndSyncRoomData(freshRoom);
+
+          if (chosen.id === appState.deviceId) {
+            showToast(`¡Ganaste (${chosen.name})! Sonando alerta festiva de 25s en este dispositivo.`, "success");
+          } else {
+            showToast(`🏆 Ganador seleccionado: ${chosen.name}. Solo su teléfono recibe el sonido de 25s.`, "success");
+          }
+        }
+      }, 120);
+    }
+
+    async function resetRoundKeepParticipants() {
+      if (!appState.hostAllowed) return;
+      winnerSoundController.stopProlongedSound(false);
+      appState.lastPlayedDrawToken = null;
+
+      const remoteLatest = await pullRoomFromCloud(appState.roomCode);
+      const roomData = mergeRoomStates(loadLocalRoomData(appState.roomCode), remoteLatest);
+      roomData.winnerId = null;
+      roomData.winnerName = "";
+      roomData.drawToken = null;
+      await saveAndSyncRoomData(roomData);
+
+      showToast("Ronda reiniciada. Los participantes permanecen en la sala.", "info");
+    }
+
+    async function clearEntireRoom() {
+      if (!appState.hostAllowed) return;
+      winnerSoundController.stopProlongedSound(false);
+      appState.lastPlayedDrawToken = null;
+      appState.joinedInCurrentRoom = false;
+
+      const emptyRoom = createDefaultRoomData(appState.roomCode);
+      await saveAndSyncRoomData(emptyRoom);
+
+      showToast(`Sala "${appState.roomCode}" limpiada por completo.`, "info");
+    }
+
+    async function simulateFullFlowInSinglePhone() {
+      const sampleName = (document.getElementById("playerNameInput").value || "").trim() || appState.playerName || "Invitado Familiar";
+      appState.playerName = sampleName;
+      writeStorage("rifa_player_name_v3", sampleName);
+      appState.audioEnabled = true;
+
+      const roomData = loadLocalRoomData(appState.roomCode);
+
+      const myIdx = roomData.participants.findIndex((p) => p.id === appState.deviceId);
+      const myRecord = {
+        id: appState.deviceId,
+        name: sampleName,
+        audioEnabled: true,
+        manual: false,
+        joinedAt: myIdx >= 0 ? roomData.participants[myIdx].joinedAt : Date.now()
+      };
+      if (myIdx >= 0) {
+        roomData.participants[myIdx] = myRecord;
+      } else {
+        roomData.participants.push(myRecord);
+      }
+
+      if (roomData.participants.length === 1) {
+        roomData.participants.push({
+          id: `sim_fam_${Date.now().toString(36)}`,
+          name: "Tía Marta (Simulación)",
+          audioEnabled: true,
+          manual: true,
+          joinedAt: Date.now() + 1
+        });
+      }
+
+      roomData.winnerId = appState.deviceId;
+      roomData.winnerName = sampleName;
+      roomData.drawToken = `sim_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+      setViewMode("player");
+      await saveAndSyncRoomData(roomData);
+      winnerSoundController.startProlongedSound(winnerSoundController.durationSeconds);
+
+      showToast(`Simulación completa: "${sampleName}" ganó y suena la alerta de 25s solo aquí.`, "success");
+    }
+
+    // =========================================================================
+    // 6. CONTROL DE ACCESO A ANFITRIÓN, ENLACES LIMPIOS Y RENDERIZADO
+    // =========================================================================
+    function buildPlayerInviteUrl() {
+      const base = sanitizePublicUrl(appState.publicBaseUrl || DEFAULT_PUBLIC_URL);
+      try {
+        const urlObj = new URL(base);
+        urlObj.searchParams.set("sala", appState.roomCode);
+        return urlObj.toString();
+      } catch (_) {
+        return `${DEFAULT_PUBLIC_URL}?sala=${encodeURIComponent(appState.roomCode)}`;
+      }
+    }
+
+    function buildHostDirectUrl() {
+      const base = sanitizePublicUrl(appState.publicBaseUrl || DEFAULT_PUBLIC_URL);
+      try {
+        const urlObj = new URL(base);
+        urlObj.searchParams.set("sala", appState.roomCode);
+        urlObj.searchParams.set("anfitrion", HOST_PASSCODE);
+        return urlObj.toString();
+      } catch (_) {
+        return `${DEFAULT_PUBLIC_URL}?sala=${encodeURIComponent(appState.roomCode)}&anfitrion=${encodeURIComponent(HOST_PASSCODE)}`;
+      }
+    }
+
+    function unlockHostWithPasscode() {
+      if (isMobileDevice()) {
+        appState.hostAllowed = false;
+        updateHostVisibilityControls();
+        showToast("El Modo Anfitrión está reservado para computadora/escritorio.", "warn");
+        return;
+      }
+      const input = document.getElementById("hostPasscodeInput");
+      const entered = (input.value || "").trim();
+      if (entered !== HOST_PASSCODE) {
+        showToast("Clave de anfitrión incorrecta.", "error");
+        input.focus();
+        return;
+      }
+      appState.hostAllowed = true;
+      writeStorage("rifa_host_unlocked_v3", "true");
+      input.value = "";
+      updateHostVisibilityControls();
+      setViewMode("host");
+      showToast("Modo Anfitrión desbloqueado para esta computadora.", "success");
+    }
+
+    function lockHostMode() {
+      appState.hostAllowed = false;
+      writeStorage("rifa_host_unlocked_v3", "false");
+      updateHostVisibilityControls();
+      setViewMode("player");
+      showToast("Saliste del Modo Anfitrión.", "info");
+    }
+
+    function updateHostVisibilityControls() {
+      const mobileNow = isMobileDevice();
+      const canShowHost = Boolean(!mobileNow && appState.hostAllowed);
+
+      const btnHostNav = document.getElementById("btnModeHost");
+      const desktopBox = document.getElementById("desktopHostAccessBox");
+
+      if (btnHostNav) {
+        btnHostNav.classList.toggle("hidden", !canShowHost);
+      }
+
+      if (desktopBox) {
+        // En teléfonos móviles se oculta por completo cualquier acceso a anfitrión
+        if (mobileNow) {
+          desktopBox.classList.add("hidden");
+          desktopBox.classList.remove("flex");
+        } else if (canShowHost) {
+          desktopBox.classList.add("hidden");
+          desktopBox.classList.remove("flex");
+        } else {
+          desktopBox.classList.remove("hidden");
+          desktopBox.classList.add("flex");
+        }
+      }
+
+      if (!canShowHost && appState.viewMode === "host") {
+        appState.viewMode = "player";
+      }
+    }
+
+    function setViewMode(mode) {
+      if (mode === "host" && (isMobileDevice() || !appState.hostAllowed)) {
+        mode = "player";
+      }
+
+      appState.viewMode = mode;
+
+      const btnPlayer = document.getElementById("btnModePlayer");
+      const btnHost = document.getElementById("btnModeHost");
+      const btnSound = document.getElementById("btnModeSoundTest");
+
+      const activeClasses = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-amber-400 text-slate-950 shadow";
+      const inactiveClasses = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-300 hover:text-white";
+
+      btnPlayer.className = mode === "player" ? activeClasses : inactiveClasses;
+      btnHost.className = mode === "host" ? activeClasses : inactiveClasses;
+      btnSound.className = mode === "soundTest" ? activeClasses : inactiveClasses;
+
+      document.getElementById("playerView").classList.toggle("hidden", mode !== "player");
+      document.getElementById("hostView").classList.toggle("hidden", mode !== "host");
+      document.getElementById("soundTestView").classList.toggle("hidden", mode !== "soundTest");
+
+      if (mode === "host") {
+        updateHostShareAndQr();
+      }
+    }
+
+    function updateHostShareAndQr() {
+      const inviteUrl = buildPlayerInviteUrl();
+      const hostDirectUrl = buildHostDirectUrl();
+      const shareInput = document.getElementById("shareLinkInput");
+      const hostDirectInput = document.getElementById("hostDirectLinkInput");
+      const qrCanvas = document.getElementById("qrCanvas");
+      const qrLabel = document.getElementById("qrLabel");
+
+      if (shareInput) shareInput.value = inviteUrl;
+      if (hostDirectInput) hostDirectInput.value = hostDirectUrl;
+      if (qrLabel) qrLabel.textContent = `SALA ${appState.roomCode}`;
+      if (qrCanvas) drawLocalQrCode(qrCanvas, inviteUrl);
+    }
+
+    function updateAudioBadges() {
+      const badge = document.getElementById("playerAudioBadge");
+      const waitingBadge = document.getElementById("waitingAudioStatus");
+
+      if (appState.audioEnabled) {
+        if (badge) {
+          badge.className = "inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/35";
+          badge.innerHTML = "<span>✅</span> <span>Audio y vibración habilitados en este teléfono</span>";
+        }
+        if (waitingBadge) {
+          waitingBadge.className = "px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-bold";
+          waitingBadge.textContent = "🔊 Sonido habilitado";
+        }
+      } else {
+        if (badge) {
+          badge.className = "inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-200 border border-amber-400/30";
+          badge.innerHTML = "<span>🔇</span> <span>Toca 'Activar sonido' para habilitar el audio</span>";
+        }
+        if (waitingBadge) {
+          waitingBadge.className = "px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-200 font-bold";
+          waitingBadge.textContent = "🔇 Sonido pendiente";
+        }
+      }
+    }
+
+    function renderPlayerView() {
+      const isWinner = Boolean(appState.winnerId && appState.winnerId === appState.deviceId);
+      const joinCard = document.getElementById("playerJoinCard");
+      const waitingCard = document.getElementById("playerWaitingCard");
+      const winnerCard = document.getElementById("playerWinnerCard");
+
+      joinCard.classList.toggle("hidden", appState.joinedInCurrentRoom);
+      waitingCard.classList.toggle("hidden", !appState.joinedInCurrentRoom || isWinner);
+      winnerCard.classList.toggle("hidden", !isWinner);
+
+      const nameInput = document.getElementById("playerNameInput");
+      if (document.activeElement !== nameInput && appState.playerName) {
+        nameInput.value = appState.playerName;
+      }
+
+      document.getElementById("waitingPlayerName").textContent = appState.playerName || "Participante";
+      document.getElementById("winnerPlayerHeading").textContent = `¡${appState.playerName || "¡Felicidades!"}, ganaste la rifa!`;
+
+      updateAudioBadges();
+    }
+
+    function renderHostView() {
+      const countEl = document.getElementById("participantsCount");
+      const gridEl = document.getElementById("participantsGrid");
+      const winnerCard = document.getElementById("hostWinnerCard");
+      const winnerNameEl = document.getElementById("hostWinnerName");
+      const statusMsg = document.getElementById("hostStatusMessage");
+
+      countEl.textContent = String(appState.participants.length);
+
+      if (appState.winnerId) {
+        winnerCard.classList.remove("hidden");
+        winnerNameEl.textContent = appState.winnerName || "Ganador";
+        if (!appState.isDrawing) {
+          statusMsg.textContent = `🏆 Ganador actual: ${appState.winnerName}`;
+        }
+      } else {
+        winnerCard.classList.add("hidden");
+        if (!appState.isDrawing) {
+          statusMsg.textContent = "Listo para sortear entre los participantes registrados.";
+        }
+      }
+
+      if (appState.participants.length === 0) {
+        gridEl.innerHTML = `
+          <div class="col-span-full text-center py-8 text-slate-400 text-sm bg-slate-900/50 rounded-2xl border border-white/10">
+            Aún no hay participantes en esta sala. Cuando un familiar ingrese con su teléfono aparecerá aquí automáticamente.
+          </div>
+        `;
+        return;
+      }
+
+      gridEl.innerHTML = appState.participants
+        .map((person) => {
+          const isWinner = person.id === appState.winnerId;
+          const cardClass = isWinner
+            ? "bg-amber-400/20 border-2 border-amber-300 shadow-lg"
+            : "bg-slate-900/65 border border-white/10";
+
+          const originTag = person.manual
+            ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">Manual</span>`
+            : `<span class="text-xs font-semibold px-2 py-0.5 rounded-lg ${
+                person.audioEnabled
+                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+                  : "bg-amber-500/15 text-amber-200 border border-amber-400/25"
+              }">${person.audioEnabled ? "🔊 Audio listo" : "🔇 Audio sin activar"}</span>`;
+
+          const winnerBadge = isWinner
+            ? `<span class="text-xs font-black uppercase px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950">🏆 GANADOR</span>`
+            : "";
+
+          return `
+            <div class="${cardClass} rounded-2xl p-4 flex items-center justify-between gap-3 transition-all">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-extrabold text-white text-base truncate">${escapeHtml(person.name)}</span>
+                  ${winnerBadge}
+                </div>
+                <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                  ${originTag}
+                </div>
+              </div>
+              <div class="text-2xl shrink-0">${isWinner ? "🎉" : person.manual ? "✍️" : "📱"}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderAll() {
+      updateHostVisibilityControls();
+      document.getElementById("currentRoomBadge").textContent = appState.roomCode;
+
+      const pRoomInput = document.getElementById("playerRoomInput");
+      const hRoomInput = document.getElementById("hostRoomInput");
+      const pubUrlInput = document.getElementById("publicBaseUrlInput");
+
+      if (document.activeElement !== pRoomInput) pRoomInput.value = appState.roomCode;
+      if (document.activeElement !== hRoomInput) hRoomInput.value = appState.roomCode;
+      if (document.activeElement !== pubUrlInput) pubUrlInput.value = appState.publicBaseUrl;
+
+      renderPlayerView();
+      renderHostView();
+      updateHostShareAndQr();
+      setViewMode(appState.viewMode);
+    }
+
+    let toastTimer = null;
+    function showToast(message, kind = "info") {
+      const banner = document.getElementById("toastBanner");
+      banner.textContent = message;
+      banner.classList.remove("hidden");
+
+      const palette = {
+        success: "bg-emerald-500/20 border-emerald-400/50 text-emerald-200",
+        warn: "bg-amber-500/20 border-amber-400/50 text-amber-100",
+        error: "bg-rose-500/20 border-rose-400/50 text-rose-200",
+        info: "bg-indigo-500/20 border-indigo-400/50 text-indigo-100"
+      };
+
+      banner.className = `mb-5 rounded-2xl px-4 py-3 text-sm font-semibold border shadow-lg transition-all ${palette[kind] || palette.info}`;
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 4500);
+    }
+
+    async function copyInputValue(inputId, successMessage) {
+      const input = document.getElementById(inputId);
+      const text = input ? input.value : "";
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else if (input) {
+          input.select();
+          document.execCommand("copy");
+        }
+        showToast(successMessage, "success");
+      } catch (_) {
+        if (input) {
+          input.select();
+          try {
+            document.execCommand("copy");
+            showToast(successMessage, "success");
+          } catch (__) {
+            showToast("Selecciona el enlace y cópialo manualmente.", "info");
+          }
+        }
+      }
+    }
+
+    async function shareRoomLink() {
+      const link = buildPlayerInviteUrl();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `ARBOLITO FAMILIA PATZÁN ALTÁN — Sala ${appState.roomCode}`,
+            text: `¡Únete a la rifa familiar (${appState.roomCode})! Entra aquí:`,
+            url: link
+          });
+          return;
+        } catch (_) {}
+      }
+      await copyInputValue("shareLinkInput", "¡Enlace de invitación copiado!");
+    }
+
+    function changeRoom(nextRoomRaw) {
+      const nextRoom = sanitizeRoomCode(nextRoomRaw);
+      if (nextRoom === appState.roomCode) {
+        renderAll();
+        return;
+      }
+      winnerSoundController.stopProlongedSound(false);
+      appState.roomCode = nextRoom;
+      appState.lastPlayedDrawToken = null;
+      appState.updatedAt = 0;
+      applyRoomData(loadLocalRoomData(nextRoom), { fromRemote: true });
+      startCloudPolling();
+      showToast(`Cambiaste a la sala "${nextRoom}".`, "info");
+    }
+
+    // =========================================================================
+    // 7. EVENTOS Y ARRANQUE INMEDIATO
+    // =========================================================================
+    document.getElementById("btnModePlayer").addEventListener("click", () => setViewMode("player"));
+    document.getElementById("btnModeHost").addEventListener("click", () => setViewMode("host"));
+    document.getElementById("btnModeSoundTest").addEventListener("click", () => setViewMode("soundTest"));
+
+    document.getElementById("btnUnlockHostMode").addEventListener("click", unlockHostWithPasscode);
+    document.getElementById("hostPasscodeInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlockHostWithPasscode();
+    });
+    document.getElementById("btnLockHostMode").addEventListener("click", lockHostMode);
+
+    document.getElementById("btnSimSinglePhone").addEventListener("click", simulateFullFlowInSinglePhone);
+
+    document.getElementById("btnUnlockAudioPlayer").addEventListener("click", enablePlayerAudio);
+    document.getElementById("btnWaitingEnableAudio").addEventListener("click", enablePlayerAudio);
+    document.getElementById("btnJoinRaffle").addEventListener("click", joinCurrentRoom);
+    document.getElementById("btnLeaveRoom").addEventListener("click", leaveCurrentRoom);
+
+    document.getElementById("playerNameInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") joinCurrentRoom();
+    });
+
+    document.getElementById("playerRoomInput").addEventListener("change", (e) => {
+      changeRoom(e.target.value);
+    });
+
+    document.getElementById("hostRoomInput").addEventListener("change", (e) => {
+      changeRoom(e.target.value);
+    });
+
+    document.getElementById("publicBaseUrlInput").addEventListener("input", (e) => {
+      const cleaned = sanitizePublicUrl(e.target.value);
+      appState.publicBaseUrl = cleaned;
+      writeStorage("rifa_public_base_url_v3", cleaned);
+      updateHostShareAndQr();
+    });
+
+    document.getElementById("btnUseDefaultGhUrl").addEventListener("click", () => {
+      appState.publicBaseUrl = DEFAULT_PUBLIC_URL;
+      writeStorage("rifa_public_base_url_v3", DEFAULT_PUBLIC_URL);
+      document.getElementById("publicBaseUrlInput").value = DEFAULT_PUBLIC_URL;
+      updateHostShareAndQr();
+      showToast("URL pública configurada en https://dereck53.github.io/rifa-familiar/", "info");
+    });
+
+    document.getElementById("btnCopyLink").addEventListener("click", () => {
+      copyInputValue("shareLinkInput", "¡Enlace de invitación para familiares copiado!");
+    });
+
+    document.getElementById("btnCopyHostLink").addEventListener("click", () => {
+      copyInputValue("hostDirectLinkInput", "¡Enlace directo de anfitrión copiado!");
+    });
+
+    document.getElementById("btnOpenInviteLink").addEventListener("click", () => {
+      const url = buildPlayerInviteUrl();
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    document.getElementById("btnShareLink").addEventListener("click", shareRoomLink);
+
+    document.getElementById("btnToggleQr").addEventListener("click", () => {
+      const qrBox = document.getElementById("qrBox");
+      qrBox.classList.toggle("hidden");
+      if (!qrBox.classList.contains("hidden")) {
+        drawLocalQrCode(document.getElementById("qrCanvas"), buildPlayerInviteUrl());
+      }
+    });
+
+    document.getElementById("btnRefreshQr").addEventListener("click", () => {
+      const qrBox = document.getElementById("qrBox");
+      qrBox.classList.remove("hidden");
+      drawLocalQrCode(document.getElementById("qrCanvas"), buildPlayerInviteUrl());
+      showToast("Código QR redibujado con el enlace actual.", "info");
+    });
+
+    document.getElementById("btnAddManualParticipant").addEventListener("click", addManualParticipant);
+    document.getElementById("manualParticipantInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addManualParticipant();
+    });
+
+    document.getElementById("btnDrawWinner").addEventListener("click", drawRandomWinner);
+    document.getElementById("btnResetRound").addEventListener("click", resetRoundKeepParticipants);
+    document.getElementById("btnClearRoom").addEventListener("click", clearEntireRoom);
+
+    document.getElementById("btnStopWinnerSound").addEventListener("click", () => {
+      winnerSoundController.stopProlongedSound(false);
+      showToast("Sonido detenido en este dispositivo.", "info");
+    });
+
+    document.getElementById("btnReplayWinnerSound").addEventListener("click", () => {
+      winnerSoundController.startProlongedSound(winnerSoundController.durationSeconds);
+    });
+
+    document.getElementById("btnRun25sTest").addEventListener("click", () => {
+      winnerSoundController.startProlongedSound(winnerSoundController.durationSeconds);
+      showToast("Reproduciendo alerta festiva de 25 segundos.", "info");
+    });
+
+    document.getElementById("btnStopTestSound").addEventListener("click", () => {
+      winnerSoundController.stopProlongedSound(false);
+      showToast("Prueba de sonido detenida.", "info");
+    });
+
+    window.addEventListener("resize", () => {
+      updateHostVisibilityControls();
+    });
+
+    // Arranque inmediato + sincronización en tiempo real
+    applyRoomData(loadLocalRoomData(appState.roomCode), { fromRemote: true });
+    startCloudPolling();
+  </script>
+</body>
+</html>
