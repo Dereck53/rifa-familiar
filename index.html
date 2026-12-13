@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rifa Familiar en Vivo — ARBOLITO FAMILIA PATZÁN ALTÁN</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -81,7 +85,7 @@
         <div class="flex items-center gap-2">
           <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
           <span id="statusText" class="text-emerald-200 font-semibold">
-            Sincronización en tiempo real activa
+            Conectando con la sala en tiempo real...
           </span>
         </div>
         <div class="bg-slate-900/80 px-3 py-1.5 rounded-xl border border-white/10">
@@ -395,7 +399,7 @@
           </div>
 
           <div id="qrBox" class="bg-white p-3 rounded-2xl shadow-lg flex flex-col items-center gap-1.5 shrink-0">
-            <canvas id="qrCanvas" width="196" height="196" class="w-36 h-36 sm:w-40 sm:h-40 block rounded-lg"></canvas>
+            <div id="qrCanvas" class="w-36 h-36 sm:w-40 sm:h-40 rounded-lg overflow-hidden"></div>
             <span id="qrLabel" class="text-[10px] font-extrabold text-slate-700 tracking-wide">SALA FAMILIA-RIFA</span>
           </div>
         </div>
@@ -558,8 +562,22 @@
     // =========================================================================
     const DEFAULT_PUBLIC_URL = "https://dereck53.github.io/rifa-familiar/";
     const HOST_PASSCODE = "PATZAN2026";
-    // Canal en la nube sin restricción de tamaño ni bloqueos para sincronizar teléfonos y PC
-    const SYNC_BUCKET_BASE = "https://api.restful-api.dev/objects";
+    // Firebase Realtime Database: pega aquí la configuración de TU proyecto Firebase.
+    // No compartas claves privadas ni contraseñas en este archivo.
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAPZlPnJI017GXndqAwxytwSSuloJwEuaM",
+      authDomain: "rifa-familiar-ab871.firebaseapp.com",
+      databaseURL: "https://rifa-familiar-ab871-default-rtdb.firebaseio.com",
+      projectId: "rifa-familiar-ab871",
+      storageBucket: "rifa-familiar-ab871.firebasestorage.app",
+      messagingSenderId: "98552433032",
+      appId: "1:98552433032:web:f7538a279622f137ea523d",
+      measurementId: "G-09MS6CJBKH"
+    };
+    let firebaseDb = null;
+    let firebaseInitPromise = null;
+    let roomListenerRef = null;
+    let roomListenerCallback = null;
 
     // =========================================================================
     // 1. UTILIDADES DE SANEAMIENTO, ENLACES Y ALMACENAMIENTO
@@ -832,33 +850,21 @@
       return matrix;
     }
 
-    function drawLocalQrCode(canvas, text) {
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-
-      const matrix = buildStandardQrMatrix(text);
-      const grid = matrix.length;
-      const margin = 2;
-      const total = grid + margin * 2;
-      const cell = canvas.width / total;
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.fillStyle = "#0f172a";
-      for (let r = 0; r < grid; r++) {
-        for (let c = 0; c < grid; c++) {
-          if (matrix[r][c]) {
-            ctx.fillRect(
-              Math.floor((c + margin) * cell),
-              Math.floor((r + margin) * cell),
-              Math.ceil(cell),
-              Math.ceil(cell)
-            );
-          }
-        }
+    function drawLocalQrCode(container, text) {
+      if (!container) return;
+      container.innerHTML = "";
+      if (typeof QRCode === "undefined") {
+        container.textContent = "No se pudo cargar el generador QR. Verifica tu conexión.";
+        return;
       }
+      new QRCode(container, {
+        text: String(text || DEFAULT_PUBLIC_URL),
+        width: 196,
+        height: 196,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
     }
 
     // =========================================================================
@@ -1062,14 +1068,9 @@
       urlParams.get("publicUrl") || readStorage("rifa_public_base_url_v5") || DEFAULT_PUBLIC_URL
     );
 
-    const hostParam = (urlParams.get("anfitrion") || "").trim();
     const hasHostSession = readStorage("rifa_host_unlocked_v5") === "true";
     const mobileNow = isMobileDevice();
-    const initialHostAllowed = !mobileNow && (hostParam === HOST_PASSCODE || hasHostSession);
-
-    if (!mobileNow && hostParam === HOST_PASSCODE) {
-      writeStorage("rifa_host_unlocked_v5", "true");
-    }
+    const initialHostAllowed = !mobileNow && hasHostSession;
 
     const appState = {
       viewMode: initialHostAllowed && hostParam === HOST_PASSCODE ? "host" : "player",
@@ -1149,159 +1150,48 @@
       }
     }
 
-    async function resolveCloudObjectId(roomCode) {
-      const cleanRoom = sanitizeRoomCode(roomCode);
-      const cachedId = readStorage(`rifa_cloud_obj_id_${cleanRoom}`);
-      if (cachedId) {
-        appState.cloudObjectId = cachedId;
-        return cachedId;
-      }
+    async function ensureFirebase() {
+      if (firebaseInitPromise) return firebaseInitPromise;
+      firebaseInitPromise = (async () => {
+        const missing = Object.values(FIREBASE_CONFIG).some(v => !v || String(v).includes("PEGA_AQUI") || String(v).includes("TU_PROYECTO"));
+        if (missing) throw new Error("Falta configurar Firebase en FIREBASE_CONFIG.");
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        await firebase.auth().signInAnonymously();
+        firebaseDb = firebase.database();
+        return firebaseDb;
+      })();
+      try { return await firebaseInitPromise; }
+      catch (error) { firebaseInitPromise = null; throw error; }
+    }
 
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3500);
-        const res = await fetch(`${SYNC_BUCKET_BASE}?t=${Date.now()}`, {
-          method: "GET",
-          cache: "no-store",
-          signal: controller.signal
-        });
-        clearTimeout(timeout);
-        if (res.ok) {
-          const list = await res.json();
-          if (Array.isArray(list)) {
-            const match = list.find(
-              (item) =>
-                item &&
-                item.name === `patzan_rifa_${cleanRoom}` &&
-                item.data &&
-                item.data.roomCode === cleanRoom
-            );
-            if (match && match.id) {
-              appState.cloudObjectId = match.id;
-              writeStorage(`rifa_cloud_obj_id_${cleanRoom}`, match.id);
-              return match.id;
-            }
-          }
-        }
-      } catch (_) {}
-      return "";
+    function roomDatabasePath(roomCode) {
+      return `rooms/${sanitizeRoomCode(roomCode)}`;
     }
 
     async function pushRoomToCloud(roomData) {
-      const cleanRoom = sanitizeRoomCode(roomData.roomCode || appState.roomCode);
       try {
-        let objId = appState.cloudObjectId || (await resolveCloudObjectId(cleanRoom));
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3500);
-
-        if (objId) {
-          const putRes = await fetch(`${SYNC_BUCKET_BASE}/${encodeURIComponent(objId)}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              name: `patzan_rifa_${cleanRoom}`,
-              data: roomData
-            }),
-            signal: controller.signal
-          });
-          clearTimeout(timeout);
-          if (putRes.ok) {
-            appState.cloudOnline = true;
-            setSyncIndicator("cloud");
-            return;
-          }
-        }
-
-        const createController = new AbortController();
-        const createTimeout = setTimeout(() => createController.abort(), 3500);
-        const postRes = await fetch(SYNC_BUCKET_BASE, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: `patzan_rifa_${cleanRoom}`,
-            data: roomData
-          }),
-          signal: createController.signal
-        });
-        clearTimeout(createTimeout);
-
-        if (postRes.ok) {
-          const created = await postRes.json();
-          if (created && created.id) {
-            appState.cloudObjectId = created.id;
-            writeStorage(`rifa_cloud_obj_id_${cleanRoom}`, created.id);
-          }
-          appState.cloudOnline = true;
-          setSyncIndicator("cloud");
-          return;
-        }
-
+        const db = await ensureFirebase();
+        await db.ref(roomDatabasePath(roomData.roomCode)).set(roomData);
+        appState.cloudOnline = true;
+        setSyncIndicator("cloud");
+      } catch (error) {
+        console.error("Error guardando la sala en Firebase:", error);
         appState.cloudOnline = false;
         setSyncIndicator("local");
-      } catch (_) {
-        appState.cloudOnline = false;
-        setSyncIndicator("local");
+        showToast(error.message || "No se pudo conectar con Firebase. Revisa la configuración y las reglas.", "error");
       }
     }
 
     async function pullRoomFromCloud(roomCode) {
-      const cleanRoom = sanitizeRoomCode(roomCode);
       try {
-        let objId = appState.cloudObjectId || (await resolveCloudObjectId(cleanRoom));
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3500);
-
-        if (objId) {
-          const res = await fetch(`${SYNC_BUCKET_BASE}/${encodeURIComponent(objId)}?t=${Date.now()}`, {
-            method: "GET",
-            cache: "no-store",
-            signal: controller.signal
-          });
-          clearTimeout(timeout);
-          if (res.ok) {
-            const obj = await res.json();
-            if (obj && obj.data) {
-              appState.cloudOnline = true;
-              setSyncIndicator("cloud");
-              return normalizeRoomData(obj.data, cleanRoom);
-            }
-          }
-        } else {
-          clearTimeout(timeout);
-        }
-
-        const listController = new AbortController();
-        const listTimeout = setTimeout(() => listController.abort(), 3500);
-        const listRes = await fetch(`${SYNC_BUCKET_BASE}?t=${Date.now()}`, {
-          method: "GET",
-          cache: "no-store",
-          signal: listController.signal
-        });
-        clearTimeout(listTimeout);
-        if (listRes.ok) {
-          const arr = await listRes.json();
-          if (Array.isArray(arr)) {
-            const matches = arr.filter(
-              (item) => item && item.name === `patzan_rifa_${cleanRoom}` && item.data
-            );
-            if (matches.length > 0) {
-              matches.sort((a, b) => Number((b.data && b.data.updatedAt) || 0) - Number((a.data && a.data.updatedAt) || 0));
-              const best = matches[0];
-              if (best.id) {
-                appState.cloudObjectId = best.id;
-                writeStorage(`rifa_cloud_obj_id_${cleanRoom}`, best.id);
-              }
-              appState.cloudOnline = true;
-              setSyncIndicator("cloud");
-              return normalizeRoomData(best.data, cleanRoom);
-            }
-          }
-        }
-
-        appState.cloudOnline = false;
-        setSyncIndicator("local");
-        return null;
-      } catch (_) {
+        const db = await ensureFirebase();
+        const snapshot = await db.ref(roomDatabasePath(roomCode)).once("value");
+        const data = snapshot.val();
+        appState.cloudOnline = true;
+        setSyncIndicator("cloud");
+        return data ? normalizeRoomData(data, roomCode) : createDefaultRoomData(roomCode, 0);
+      } catch (error) {
+        console.error("Error leyendo la sala desde Firebase:", error);
         appState.cloudOnline = false;
         setSyncIndicator("local");
         return null;
@@ -1329,56 +1219,11 @@
     });
 
     function mergeRoomStates(localData, remoteData) {
-      if (!remoteData) return localData;
-      if (!localData) return remoteData;
-
-      const effectiveClear = Math.max(Number(localData.clearedAt || 0), Number(remoteData.clearedAt || 0));
-      const newest = (remoteData.updatedAt || 0) >= (localData.updatedAt || 0) ? remoteData : localData;
-
-      const allLocal = Array.isArray(localData.participants) ? localData.participants : [];
-      const allRemote = Array.isArray(remoteData.participants) ? remoteData.participants : [];
-
-      const byId = new Map();
-      for (const p of allLocal) {
-        if ((p.joinedAt || 0) >= effectiveClear) {
-          byId.set(p.id, p);
-        }
-      }
-      for (const p of allRemote) {
-        if ((p.joinedAt || 0) >= effectiveClear) {
-          const prev = byId.get(p.id);
-          if (!prev || (p.joinedAt || 0) >= (prev.joinedAt || 0)) {
-            byId.set(p.id, { ...prev, ...p });
-          }
-        }
-      }
-
-      if (
-        Array.isArray(newest.participants) &&
-        newest.participants.length === 0 &&
-        newest.clearedAt &&
-        newest.clearedAt >= Math.max(Number(localData.updatedAt || 0), Number(remoteData.updatedAt || 0)) - 100
-      ) {
-        return {
-          roomCode: sanitizeRoomCode(newest.roomCode || appState.roomCode),
-          participants: [],
-          winnerId: null,
-          winnerName: "",
-          drawToken: null,
-          clearedAt: newest.clearedAt,
-          updatedAt: newest.updatedAt
-        };
-      }
-
-      return {
-        roomCode: sanitizeRoomCode(newest.roomCode || appState.roomCode),
-        participants: Array.from(byId.values()),
-        winnerId: newest.winnerId || null,
-        winnerName: newest.winnerName || "",
-        drawToken: newest.drawToken || null,
-        clearedAt: effectiveClear,
-        updatedAt: Math.max(Number(localData.updatedAt || 0), Number(remoteData.updatedAt || 0))
-      };
+      // Firebase es la fuente de verdad entre dispositivos. No unimos listas
+      // antiguas del almacenamiento local porque eso volvería a agregar a
+      // participantes que el anfitrión acaba de eliminar.
+      if (remoteData) return normalizeRoomData(remoteData, appState.roomCode);
+      return localData || createDefaultRoomData(appState.roomCode, 0);
     }
 
     async function saveAndSyncRoomData(roomData) {
@@ -1405,6 +1250,7 @@
 
       const previousWinnerId = appState.winnerId;
       const previousToken = appState.lastPlayedDrawToken;
+      const wasJoined = appState.joinedInCurrentRoom;
 
       appState.participants = normalized.participants;
       appState.winnerId = normalized.winnerId;
@@ -1421,6 +1267,10 @@
         appState.playerName = meInRoom.name;
       } else {
         appState.joinedInCurrentRoom = false;
+        if (wasJoined && options.fromRemote) {
+          winnerSoundController.stopProlongedSound(false);
+          showToast("El anfitrión te retiró de la sala. Ya no participas en esta rifa.", "warn");
+        }
       }
 
       const amITheWinner = Boolean(appState.winnerId && appState.winnerId === appState.deviceId);
@@ -1440,21 +1290,36 @@
       renderAll();
     }
 
-    let pollTimer = null;
     function startCloudPolling() {
-      if (pollTimer) clearInterval(pollTimer);
-      const syncOnce = async () => {
-        if (appState.isSpinning15s) return;
-        const remote = await pullRoomFromCloud(appState.roomCode);
-        const local = loadLocalRoomData(appState.roomCode);
-        if (remote) {
-          const merged = mergeRoomStates(local, remote);
-          writeStorage(getRoomStorageKey(appState.roomCode), JSON.stringify(merged));
-          applyRoomData(merged, { fromRemote: true });
-        }
-      };
-      syncOnce();
-      pollTimer = setInterval(syncOnce, 2000);
+      if (roomListenerRef && roomListenerCallback) {
+        roomListenerRef.off("value", roomListenerCallback);
+      }
+      ensureFirebase().then(db => {
+        roomListenerRef = db.ref(roomDatabasePath(appState.roomCode));
+        roomListenerCallback = snapshot => {
+          const remote = snapshot.val();
+          if (!remote) {
+            appState.cloudOnline = true;
+            setSyncIndicator("cloud");
+            return;
+          }
+          const normalized = normalizeRoomData(remote, appState.roomCode);
+          writeStorage(getRoomStorageKey(appState.roomCode), JSON.stringify(normalized));
+          applyRoomData(normalized, { fromRemote: true });
+          appState.cloudOnline = true;
+          setSyncIndicator("cloud");
+        };
+        roomListenerRef.on("value", roomListenerCallback, error => {
+          console.error("Error en la suscripción Firebase:", error);
+          appState.cloudOnline = false;
+          setSyncIndicator("local");
+        });
+      }).catch(error => {
+        console.error(error);
+        appState.cloudOnline = false;
+        setSyncIndicator("local");
+        showToast(error.message || "No se pudo iniciar Firebase.", "error");
+      });
     }
 
     // =========================================================================
@@ -1824,10 +1689,9 @@
       try {
         const urlObj = new URL(base);
         urlObj.searchParams.set("sala", appState.roomCode);
-        urlObj.searchParams.set("anfitrion", HOST_PASSCODE);
         return urlObj.toString();
       } catch (_) {
-        return `${DEFAULT_PUBLIC_URL}?sala=${encodeURIComponent(appState.roomCode)}&anfitrion=${encodeURIComponent(HOST_PASSCODE)}`;
+        return `${DEFAULT_PUBLIC_URL}?sala=${encodeURIComponent(appState.roomCode)}`;
       }
     }
 
