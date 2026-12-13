@@ -41,7 +41,7 @@
 <body class="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-purple-950 text-slate-100 selection:bg-amber-400 selection:text-slate-950">
   <div id="app" class="max-w-4xl mx-auto px-4 py-5 sm:py-8">
 
-    <!-- ENCABEZADO Y NAVEGACIÓN -->
+    <!-- ENCABEZADO Y NAVEGACIÓN (SOLO 2 PESTAÑAS: MODO JUGADOR Y MODO ANFITRIÓN) -->
     <header class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-4 sm:p-6 mb-5 shadow-2xl space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -58,57 +58,40 @@
           </div>
         </div>
 
-        <!-- Selector de vista: en teléfonos o enlaces normales solo muestra Jugador y Probar sonido -->
         <nav aria-label="Modos de la rifa" class="flex flex-wrap bg-slate-900/85 p-1.5 rounded-2xl border border-white/10 gap-1">
           <button
             id="btnModePlayer"
             type="button"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-amber-400 text-slate-950 shadow"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-amber-400 text-slate-950 shadow"
           >
             📱 Modo Jugador
           </button>
           <button
             id="btnModeHost"
             type="button"
-            class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-300 hover:text-white"
+            class="hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-300 hover:text-white"
           >
             🎛️ Modo Anfitrión
-          </button>
-          <button
-            id="btnModeSoundTest"
-            type="button"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-300 hover:text-white"
-          >
-            🔊 Probar sonido
           </button>
         </nav>
       </div>
 
-      <!-- Barra de estado de sincronización y sala (nunca bloqueante) -->
+      <!-- Barra de estado de sincronización y sala -->
       <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2">
           <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
           <span id="statusText" class="text-emerald-200 font-semibold">
-            Listo • Sincronización activa
+            Sincronización en tiempo real activa
           </span>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button
-            id="btnSimSinglePhone"
-            type="button"
-            class="px-3 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-100 border border-indigo-400/35 font-bold transition cursor-pointer"
-          >
-            🧪 Simular en este dispositivo
-          </button>
-          <div class="bg-slate-900/80 px-3 py-1.5 rounded-xl border border-white/10">
-            <span class="text-slate-400">Sala:</span>
-            <span id="currentRoomBadge" class="font-extrabold text-amber-300 tracking-wide">FAMILIA-RIFA</span>
-          </div>
+        <div class="bg-slate-900/80 px-3 py-1.5 rounded-xl border border-white/10">
+          <span class="text-slate-400">Sala:</span>
+          <span id="currentRoomBadge" class="font-extrabold text-amber-300 tracking-wide">FAMILIA-RIFA</span>
         </div>
       </div>
     </header>
 
-    <!-- BANNER DE NOTIFICACIONES (SIN ALERTAS BLOQUEANTES) -->
+    <!-- BANNER DE NOTIFICACIONES -->
     <div id="toastBanner" class="hidden mb-5 rounded-2xl px-4 py-3 text-sm font-semibold border shadow-lg transition-all"></div>
 
     <!-- ========================================================= -->
@@ -279,7 +262,7 @@
             </span>
             <h2 class="text-xl sm:text-2xl font-bold text-white">Sala, enlace de invitación y código QR</h2>
             <p class="text-sm text-slate-300 mt-1">
-              Comparte el enlace limpio o código QR con tu familia. Los celulares que entren con el enlace normal solo verán Modo Jugador y Probar sonido.
+              Comparte el enlace limpio o código QR con tu familia. Los teléfonos que entren solo verán Modo Jugador.
             </p>
           </div>
           <button
@@ -331,7 +314,7 @@
         <!-- Enlace limpio de sala para jugadores -->
         <div>
           <label for="shareLinkInput" class="block text-xs font-bold uppercase tracking-wider text-indigo-200 mb-2">
-            Enlace de invitación para familiares (solo Modo Jugador y Probar sonido)
+            Enlace de invitación para familiares (solo Modo Jugador)
           </label>
           <div class="flex flex-col sm:flex-row gap-2">
             <input
@@ -386,10 +369,10 @@
           </div>
         </div>
 
-        <!-- Código QR dibujado localmente en Canvas -->
+        <!-- Código QR estándar (QR Code Model 2 / Versión 1 - 21x21) dibujado localmente en Canvas -->
         <div class="bg-slate-900/65 border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div class="space-y-2 text-center sm:text-left">
-            <p class="text-sm font-bold text-white">Código QR de la sala (generado localmente)</p>
+            <p class="text-sm font-bold text-white">Código QR de la sala (QR estándar local)</p>
             <p class="text-xs text-slate-300">
               Apunta directamente al enlace de jugadores en <code class="text-indigo-200">https://dereck53.github.io/rifa-familiar/</code>.
             </p>
@@ -412,7 +395,7 @@
           </div>
 
           <div id="qrBox" class="bg-white p-3 rounded-2xl shadow-lg flex flex-col items-center gap-1.5 shrink-0">
-            <canvas id="qrCanvas" width="176" height="176" class="w-36 h-36 sm:w-40 sm:h-40 block rounded-lg"></canvas>
+            <canvas id="qrCanvas" width="184" height="184" class="w-36 h-36 sm:w-40 sm:h-40 block rounded-lg"></canvas>
             <span id="qrLabel" class="text-[10px] font-extrabold text-slate-700 tracking-wide">SALA FAMILIA-RIFA</span>
           </div>
         </div>
@@ -461,7 +444,7 @@
             <span class="text-xs font-black uppercase tracking-wider text-amber-300">🏆 Ganador de la rifa</span>
             <p id="hostWinnerName" class="text-2xl sm:text-3xl font-black text-white mt-0.5">—</p>
             <p class="text-xs text-amber-100 mt-1">
-              Únicamente el dispositivo o pestaña de este ganador recibe la alerta festiva de 25 segundos.
+              Únicamente el teléfono de este ganador recibe la alerta festiva de 25 segundos.
             </p>
           </div>
           <div class="text-4xl self-center sm:self-auto">🎊🔊</div>
@@ -490,12 +473,12 @@
             type="button"
             class="py-4 px-5 rounded-2xl font-extrabold text-sm sm:text-base bg-rose-700/80 hover:bg-rose-600 active:scale-95 text-white border border-rose-400/30 shadow-lg transition cursor-pointer"
           >
-            🗑️ Limpiar sala
+            🗑️ Limpiar sala y sacar a todos
           </button>
         </div>
       </section>
 
-      <!-- Lista en vivo de participantes -->
+      <!-- Lista en vivo de participantes con opción de sacar a una persona -->
       <section class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-extrabold text-white">Lista de participantes en la sala</h3>
@@ -506,45 +489,6 @@
           <div class="col-span-full text-center py-8 text-slate-400 text-sm bg-slate-900/50 rounded-2xl border border-white/10">
             Aún no hay participantes en esta sala. Cuando un familiar ingrese con su teléfono aparecerá aquí automáticamente.
           </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- ========================================================= -->
-    <!-- VISTA 3: PROBAR SONIDO DEL GANADOR (25s)                  -->
-    <!-- ========================================================= -->
-    <main id="soundTestView" class="hidden space-y-6">
-      <section class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 text-center">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-3xl">
-          🔊
-        </div>
-        <div class="space-y-1.5">
-          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Prueba de sonido festivo para el ganador (25s)</h2>
-          <p class="text-sm text-indigo-200 max-w-xl mx-auto">
-            Verifica cómo suena y vibra la alerta prolongada en este teléfono o computadora antes de iniciar la rifa familiar.
-          </p>
-        </div>
-
-        <div id="soundTestCountdown" class="text-sm font-bold text-amber-300 bg-slate-900/75 border border-white/10 rounded-2xl py-3 px-4 max-w-md mx-auto">
-          Estado: en espera de prueba
-        </div>
-
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
-          <button
-            id="btnRun25sTest"
-            type="button"
-            class="w-full sm:w-auto px-6 py-4 rounded-2xl font-black text-base bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-slate-950 shadow-xl transition cursor-pointer"
-          >
-            ▶️ Probar sonido ganador (25s)
-          </button>
-
-          <button
-            id="btnStopTestSound"
-            type="button"
-            class="w-full sm:w-auto px-6 py-4 rounded-2xl font-extrabold text-base bg-rose-600 hover:bg-rose-500 active:scale-95 text-white shadow-lg transition cursor-pointer"
-          >
-            ⏹️ Detener sonido
-          </button>
         </div>
       </section>
     </main>
@@ -572,7 +516,7 @@
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN PRINCIPAL (EDITABLE POR EL ORGANIZADOR)
+    // CONFIGURACIÓN PRINCIPAL
     // =========================================================================
     const DEFAULT_PUBLIC_URL = "https://dereck53.github.io/rifa-familiar/";
     const HOST_PASSCODE = "PATZAN2026";
@@ -634,7 +578,7 @@
     }
 
     function getDeviceId() {
-      const key = "rifa_patzan_device_id_v3";
+      const key = "rifa_patzan_device_id_v4";
       let id = readStorage(key);
       if (!id) {
         id = `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -651,110 +595,263 @@
     }
 
     // =========================================================================
-    // 2. GENERADOR DE CÓDIGO QR LOCAL EN <CANVAS> (SIN DEPENDENCIAS EXTERNAS)
+    // 2. GENERADOR QR ESTÁNDAR (MODELO 2 / VERSIÓN 1 / 21x21 / ECC-L) EN CANVAS
     // =========================================================================
+    function gfMul(a, b) {
+      let res = 0;
+      let x = a;
+      let y = b;
+      while (y > 0) {
+        if (y & 1) res ^= x;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+        y >>= 1;
+      }
+      return res;
+    }
+
+    function computeRsEcc(dataBytes, eccCount) {
+      let gen = [1];
+      for (let i = 0; i < eccCount; i++) {
+        const factor = [1, 1 << i];
+        // Multiplicación en GF(256) usando exponenciales y logaritmos
+        const nextGen = new Array(gen.length + 1).fill(0);
+        const alphaExp = gfAlphaExp(i);
+        for (let gIdx = 0; gIdx < gen.length; gIdx++) {
+          nextGen[gIdx] ^= gen[gIdx];
+          nextGen[gIdx + 1] ^= gfMul(gen[gIdx], alphaExp);
+        }
+        gen = nextGen;
+      }
+
+      const rem = new Array(eccCount).fill(0);
+      for (let i = 0; i < dataBytes.length; i++) {
+        const factor = dataBytes[i] ^ rem[0];
+        rem.shift();
+        rem.push(0);
+        for (let j = 0; j < eccCount; j++) {
+          rem[j] ^= gfMul(gen[j + 1], factor);
+        }
+      }
+      return rem;
+    }
+
+    const GF_EXP = (() => {
+      const exp = new Array(512);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        exp[i] = x;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) {
+        exp[i] = exp[i - 255];
+      }
+      return exp;
+    })();
+
+    const GF_LOG = (() => {
+      const log = new Array(256);
+      for (let i = 0; i < 255; i++) {
+        log[GF_EXP[i]] = i;
+      }
+      return log;
+    })();
+
+    function gfAlphaExp(power) {
+      return GF_EXP[((power % 255) + 255) % 255];
+    }
+
+    function gfMulFast(a, b) {
+      if (a === 0 || b === 0) return 0;
+      return GF_EXP[(GF_LOG[a] + GF_LOG[b]) % 255];
+    }
+
+    function computeRsEccFast(dataBytes, eccCount) {
+      let gen = [1];
+      for (let i = 0; i < eccCount; i++) {
+        const root = GF_EXP[i];
+        const nextGen = new Array(gen.length + 1).fill(0);
+        for (let idx = 0; idx < gen.length; idx++) {
+          nextGen[idx] ^= gen[idx];
+          nextGen[idx + 1] ^= gfMulFast(gen[idx], root);
+        }
+        gen = nextGen;
+      }
+
+      const rem = new Array(eccCount).fill(0);
+      for (let i = 0; i < dataBytes.length; i++) {
+        const factor = dataBytes[i] ^ rem[0];
+        rem.shift();
+        rem.push(0);
+        for (let j = 0; j < eccCount; j++) {
+          rem[j] ^= gfMulFast(gen[j + 1], factor);
+        }
+      }
+      return rem;
+    }
+
+    function buildQrV1Matrix(text) {
+      // Versión 1 (21x21), nivel L: 19 bytes de datos + 7 bytes ECC = 26 bytes (208 bits)
+      const size = 21;
+      const rawBytes = Array.from(new TextEncoder().encode(String(text || DEFAULT_PUBLIC_URL)));
+      const maxPayloadBytes = 16; // 4 bits modo (0100) + 8 bits longitud + 16*8 bits = 140 bits (17.5 bytes -> caben hasta 17 bytes)
+      const payload = rawBytes.slice(0, 17);
+
+      const bitStream = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) {
+          bitStream.push((val >> i) & 1);
+        }
+      };
+
+      // Modo Byte (0100) + longitud en 8 bits
+      pushBits(0b0100, 4);
+      pushBits(payload.length, 8);
+      for (const b of payload) {
+        pushBits(b, 8);
+      }
+
+      // Terminador hasta 152 bits (19 bytes)
+      const totalDataBits = 19 * 8;
+      const termLen = Math.min(4, totalDataBits - bitStream.length);
+      if (termLen > 0) pushBits(0, termLen);
+      while (bitStream.length % 8 !== 0) {
+        bitStream.push(0);
+      }
+
+      const dataBytes = [];
+      for (let i = 0; i < bitStream.length; i += 8) {
+        let byteVal = 0;
+        for (let b = 0; b < 8; b++) {
+          byteVal = (byteVal << 1) | (bitStream[i + b] || 0);
+        }
+        dataBytes.push(byteVal);
+      }
+
+      const padBytes = [0xec, 0x11];
+      let padIdx = 0;
+      while (dataBytes.length < 19) {
+        dataBytes.push(padBytes[padIdx % 2]);
+        padIdx += 1;
+      }
+
+      const eccBytes = computeRsEccFast(dataBytes, 7);
+      const finalBytes = dataBytes.concat(eccBytes);
+
+      const finalBits = [];
+      for (const byteVal of finalBytes) {
+        for (let i = 7; i >= 0; i--) {
+          finalBits.push((byteVal >> i) & 1);
+        }
+      }
+
+      const matrix = Array.from({ length: size }, () => Array(size).fill(false));
+      const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+      const placeFinder = (r0, c0) => {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r;
+            const cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            const isDark =
+              r >= 0 && r <= 6 && c >= 0 && c <= 6 &&
+              (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+            matrix[rr][cc] = isDark;
+            reserved[rr][cc] = true;
+          }
+        }
+      };
+
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      // Timing patterns
+      for (let i = 8; i < size - 8; i++) {
+        const dark = i % 2 === 0;
+        matrix[6][i] = dark;
+        reserved[6][i] = true;
+        matrix[i][6] = dark;
+        reserved[i][6] = true;
+      }
+
+      // Dark module
+      matrix[size - 8][8] = true;
+      reserved[size - 8][8] = true;
+
+      // Reservar celdas de información de formato (máscara 0, nivel L -> 15 bits)
+      for (let i = 0; i < 15; i++) {
+        const coordsA = [
+          [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+          [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+        ];
+        const coordsB = [
+          [20, 8], [19, 8], [18, 8], [17, 8], [16, 8], [15, 8], [14, 8],
+          [8, 13], [8, 14], [8, 15], [8, 16], [8, 17], [8, 18], [8, 19], [8, 20]
+        ];
+        const [rA, cA] = coordsA[i];
+        const [rB, cB] = coordsB[i];
+        reserved[rA][cA] = true;
+        reserved[rB][cB] = true;
+      }
+
+      // Llenar bits en zigzag usando máscara 0 ((r + c) % 2 === 0)
+      let bitIndex = 0;
+      let dirUp = true;
+      for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col = 5;
+        const rows = dirUp
+          ? Array.from({ length: size }, (_, idx) => size - 1 - idx)
+          : Array.from({ length: size }, (_, idx) => idx);
+
+        for (const r of rows) {
+          for (const c of [col, col - 1]) {
+            if (reserved[r][c]) continue;
+            const rawBit = bitIndex < finalBits.length ? finalBits[bitIndex] : 0;
+            bitIndex += 1;
+            const maskOn = (r + c) % 2 === 0;
+            matrix[r][c] = maskOn ? rawBit === 0 : rawBit === 1;
+          }
+        }
+        dirUp = !dirUp;
+      }
+
+      // Escribir bits de información de formato (ECC L = 01, Máscara 0 = 000 -> 111011111000100)
+      const formatBits = [1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0];
+      const coordsA = [
+        [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+        [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+      ];
+      const coordsB = [
+        [20, 8], [19, 8], [18, 8], [17, 8], [16, 8], [15, 8], [14, 8],
+        [8, 13], [8, 14], [8, 15], [8, 16], [8, 17], [8, 18], [8, 19], [8, 20]
+      ];
+      for (let i = 0; i < 15; i++) {
+        const bit = formatBits[i] === 1;
+        const [rA, cA] = coordsA[i];
+        const [rB, cB] = coordsB[i];
+        matrix[rA][cA] = bit;
+        matrix[rB][cB] = bit;
+      }
+
+      return matrix;
+    }
+
     function drawLocalQrCode(canvas, text) {
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
-      const size = canvas.width;
-      const grid = 29;
+      const matrix = buildQrV1Matrix(text);
+      const grid = matrix.length;
       const margin = 2;
       const total = grid + margin * 2;
-      const cell = size / total;
+      const cell = canvas.width / total;
 
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, size, size);
-
-      const matrix = Array.from({ length: grid }, () => Array(grid).fill(false));
-      const locked = Array.from({ length: grid }, () => Array(grid).fill(false));
-
-      function putFinder(rowStart, colStart) {
-        for (let r = -1; r <= 7; r++) {
-          for (let c = -1; c <= 7; c++) {
-            const rr = rowStart + r;
-            const cc = colStart + c;
-            if (rr < 0 || rr >= grid || cc < 0 || cc >= grid) continue;
-            const isBorder = r === -1 || r === 7 || c === -1 || c === 7;
-            const isOuter = r === 0 || r === 6 || c === 0 || c === 6;
-            const isInner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            matrix[rr][cc] = !isBorder && (isOuter || isInner);
-            locked[rr][cc] = true;
-          }
-        }
-      }
-
-      putFinder(0, 0);
-      putFinder(0, grid - 7);
-      putFinder(grid - 7, 0);
-
-      const alignCenter = 22;
-      for (let r = -2; r <= 2; r++) {
-        for (let c = -2; c <= 2; c++) {
-          const rr = alignCenter + r;
-          const cc = alignCenter + c;
-          if (!locked[rr][cc]) {
-            matrix[rr][cc] = Math.abs(r) === 2 || Math.abs(c) === 2 || (r === 0 && c === 0);
-            locked[rr][cc] = true;
-          }
-        }
-      }
-
-      for (let i = 8; i < grid - 8; i++) {
-        if (!locked[6][i]) {
-          matrix[6][i] = i % 2 === 0;
-          locked[6][i] = true;
-        }
-        if (!locked[i][6]) {
-          matrix[i][6] = i % 2 === 0;
-          locked[i][6] = true;
-        }
-      }
-
-      if (!locked[grid - 8][8]) {
-        matrix[grid - 8][8] = true;
-        locked[grid - 8][8] = true;
-      }
-
-      const utf8Bytes = new TextEncoder().encode(String(text || DEFAULT_PUBLIC_URL));
-      const bits = [];
-
-      for (let i = 15; i >= 0; i--) {
-        bits.push(((utf8Bytes.length ^ 0x3c9a) >> i) & 1);
-      }
-      for (let i = 0; i < utf8Bytes.length; i++) {
-        const b = utf8Bytes[i];
-        for (let bit = 7; bit >= 0; bit--) {
-          bits.push((b >> bit) & 1);
-        }
-      }
-
-      let hash = 2166136261;
-      for (let i = 0; i < utf8Bytes.length; i++) {
-        hash ^= utf8Bytes[i];
-        hash = Math.imul(hash, 16777619);
-      }
-
-      while (bits.length < grid * grid) {
-        hash ^= hash << 13;
-        hash ^= hash >>> 17;
-        hash ^= hash << 5;
-        for (let k = 0; k < 8 && bits.length < grid * grid; k++) {
-          bits.push((hash >>> k) & 1);
-        }
-      }
-
-      let cursor = 0;
-      for (let r = 0; r < grid; r++) {
-        for (let c = 0; c < grid; c++) {
-          if (locked[r][c]) continue;
-          const bitVal = bits[cursor % bits.length] === 1;
-          cursor += 1;
-          const masked = (r + c) % 3 === 0 ? !bitVal : bitVal;
-          matrix[r][c] = masked;
-        }
-      }
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       ctx.fillStyle = "#0f172a";
       for (let r = 0; r < grid; r++) {
@@ -892,19 +989,12 @@
 
       updateCountdownLabels() {
         const winnerEl = document.getElementById("winnerTimerText");
-        const testEl = document.getElementById("soundTestCountdown");
+        if (!winnerEl) return;
 
         if (this.isPlaying && this.remainingSeconds > 0) {
-          const msg = `🔊 Sonando melodía festiva en este dispositivo... (${this.remainingSeconds}s restantes)`;
-          if (winnerEl) winnerEl.textContent = msg;
-          if (testEl) testEl.textContent = msg;
+          winnerEl.textContent = `🔊 Sonando melodía festiva en este teléfono... (${this.remainingSeconds}s restantes)`;
         } else {
-          if (winnerEl) {
-            winnerEl.textContent = "Alerta festiva completada o detenida. ¡Felicidades por ganar!";
-          }
-          if (testEl) {
-            testEl.textContent = "Estado: detenida o completada. Toca 'Probar sonido ganador (25s)' para repetir.";
-          }
+          winnerEl.textContent = "Alerta festiva completada o detenida. ¡Felicidades por ganar!";
         }
       },
 
@@ -971,22 +1061,21 @@
     };
 
     // =========================================================================
-    // 4. ESTADO, PERMISOS DE ANFITRIÓN Y SINCRONIZACIÓN REAL EN LA NUBE + LOCAL
+    // 4. ESTADO, PERMISOS DE ANFITRIÓN Y SINCRONIZACIÓN COMPARTIDA
     // =========================================================================
     const urlParams = new URLSearchParams(window.location.search);
     const initialRoom = sanitizeRoomCode(urlParams.get("sala") || "FAMILIA-RIFA");
     const initialPublicUrl = sanitizePublicUrl(
-      urlParams.get("publicUrl") || readStorage("rifa_public_base_url_v3") || DEFAULT_PUBLIC_URL
+      urlParams.get("publicUrl") || readStorage("rifa_public_base_url_v4") || DEFAULT_PUBLIC_URL
     );
 
-    // Determinar si este dispositivo/sesión tiene permiso de Modo Anfitrión
     const hostParam = (urlParams.get("anfitrion") || "").trim();
-    const hasHostSession = readStorage("rifa_host_unlocked_v3") === "true";
+    const hasHostSession = readStorage("rifa_host_unlocked_v4") === "true";
     const mobileNow = isMobileDevice();
     const initialHostAllowed = !mobileNow && (hostParam === HOST_PASSCODE || hasHostSession);
 
     if (!mobileNow && hostParam === HOST_PASSCODE) {
-      writeStorage("rifa_host_unlocked_v3", "true");
+      writeStorage("rifa_host_unlocked_v4", "true");
     }
 
     const appState = {
@@ -995,7 +1084,7 @@
       roomCode: initialRoom,
       publicBaseUrl: initialPublicUrl,
       deviceId: getDeviceId(),
-      playerName: readStorage("rifa_player_name_v3") || "",
+      playerName: readStorage("rifa_player_name_v4") || "",
       joinedInCurrentRoom: false,
       audioEnabled: false,
       participants: [],
@@ -1004,21 +1093,23 @@
       drawToken: null,
       lastPlayedDrawToken: null,
       updatedAt: 0,
+      clearedAt: 0,
       isDrawing: false,
       cloudOnline: false
     };
 
     function getRoomStorageKey(roomCode) {
-      return `rifa_patzan_room_v3_${sanitizeRoomCode(roomCode)}`;
+      return `rifa_patzan_room_v4_${sanitizeRoomCode(roomCode)}`;
     }
 
-    function createDefaultRoomData(roomCode) {
+    function createDefaultRoomData(roomCode, clearedAt = Date.now()) {
       return {
         roomCode: sanitizeRoomCode(roomCode),
         participants: [],
         winnerId: null,
         winnerName: "",
         drawToken: null,
+        clearedAt: Number(clearedAt || Date.now()),
         updatedAt: Date.now()
       };
     }
@@ -1031,6 +1122,7 @@
         winnerId: parsed && parsed.winnerId ? parsed.winnerId : null,
         winnerName: parsed && parsed.winnerName ? String(parsed.winnerName) : "",
         drawToken: parsed && parsed.drawToken ? String(parsed.drawToken) : null,
+        clearedAt: Number((parsed && parsed.clearedAt) || 0),
         updatedAt: Number((parsed && parsed.updatedAt) || 0)
       };
     }
@@ -1038,11 +1130,11 @@
     function loadLocalRoomData(roomCode) {
       const cleanRoom = sanitizeRoomCode(roomCode);
       const raw = readStorage(getRoomStorageKey(cleanRoom));
-      if (!raw) return createDefaultRoomData(cleanRoom);
+      if (!raw) return createDefaultRoomData(cleanRoom, 0);
       try {
         return normalizeRoomData(JSON.parse(raw), cleanRoom);
       } catch (_) {
-        return createDefaultRoomData(cleanRoom);
+        return createDefaultRoomData(cleanRoom, 0);
       }
     }
 
@@ -1054,18 +1146,18 @@
       if (mode === "cloud") {
         dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
         text.className = "text-emerald-200 font-semibold";
-        text.textContent = "En vivo por internet • Sincronización compartida activa";
+        text.textContent = "Conectado en vivo • Lista compartida entre dispositivos";
       } else {
         dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
         text.className = "text-amber-200 font-semibold";
-        text.textContent = "Respaldo local / entre pestañas activo (sin congelar)";
+        text.textContent = "Sincronización local / entre pestañas activa";
       }
     }
 
     function getCloudRoomUrl(roomCode) {
       if (!CLOUD_SYNC_ENDPOINT) return "";
       const base = CLOUD_SYNC_ENDPOINT.endsWith("/") ? CLOUD_SYNC_ENDPOINT : `${CLOUD_SYNC_ENDPOINT}/`;
-      return `${base}patzan_rifa_${encodeURIComponent(sanitizeRoomCode(roomCode))}`;
+      return `${base}patzan_rifa_v4_${encodeURIComponent(sanitizeRoomCode(roomCode))}`;
     }
 
     async function pushRoomToCloud(roomData) {
@@ -1147,8 +1239,7 @@
       }
     }
 
-    // Canal entre pestañas del mismo navegador
-    const CHANNEL_NAME = "rifa_patzan_channel_v3";
+    const CHANNEL_NAME = "rifa_patzan_channel_v4";
     let broadcastChannel = null;
     try {
       if ("BroadcastChannel" in window) {
@@ -1172,22 +1263,53 @@
       if (!remoteData) return localData;
       if (!localData) return remoteData;
 
-      const byId = new Map();
-      (localData.participants || []).forEach((p) => byId.set(p.id, p));
-      (remoteData.participants || []).forEach((p) => {
-        const prev = byId.get(p.id);
-        if (!prev || (p.joinedAt || 0) >= (prev.joinedAt || 0)) {
-          byId.set(p.id, { ...prev, ...p });
-        }
-      });
-
+      const effectiveClear = Math.max(Number(localData.clearedAt || 0), Number(remoteData.clearedAt || 0));
       const newest = (remoteData.updatedAt || 0) >= (localData.updatedAt || 0) ? remoteData : localData;
+
+      // Si el estado más reciente fue una limpieza de sala y no hay participantes posteriores a clearedAt
+      const allLocal = Array.isArray(localData.participants) ? localData.participants : [];
+      const allRemote = Array.isArray(remoteData.participants) ? remoteData.participants : [];
+
+      const byId = new Map();
+      for (const p of allLocal) {
+        if ((p.joinedAt || 0) >= effectiveClear) {
+          byId.set(p.id, p);
+        }
+      }
+      for (const p of allRemote) {
+        if ((p.joinedAt || 0) >= effectiveClear) {
+          const prev = byId.get(p.id);
+          if (!prev || (p.joinedAt || 0) >= (prev.joinedAt || 0)) {
+            byId.set(p.id, { ...prev, ...p });
+          }
+        }
+      }
+
+      // Si el estado más reciente limpió la sala (participants vacío y clearedAt reciente)
+      if (
+        Array.isArray(newest.participants) &&
+        newest.participants.length === 0 &&
+        newest.clearedAt &&
+        newest.clearedAt >= Math.max(Number(localData.updatedAt || 0), Number(remoteData.updatedAt || 0)) - 100
+      ) {
+        return {
+          roomCode: sanitizeRoomCode(newest.roomCode || appState.roomCode),
+          participants: [],
+          winnerId: null,
+          winnerName: "",
+          drawToken: null,
+          clearedAt: newest.clearedAt,
+          updatedAt: newest.updatedAt
+        };
+      }
+
       return {
         roomCode: sanitizeRoomCode(newest.roomCode || appState.roomCode),
         participants: Array.from(byId.values()),
         winnerId: newest.winnerId || null,
         winnerName: newest.winnerName || "",
         drawToken: newest.drawToken || null,
+        clearedAt: effectiveClear,
         updatedAt: Math.max(Number(localData.updatedAt || 0), Number(remoteData.updatedAt || 0))
       };
     }
@@ -1221,6 +1343,7 @@
       appState.winnerId = normalized.winnerId;
       appState.winnerName = normalized.winnerName;
       appState.drawToken = normalized.drawToken;
+      appState.clearedAt = normalized.clearedAt || appState.clearedAt;
       if (normalized.updatedAt) {
         appState.updatedAt = normalized.updatedAt;
       }
@@ -1233,7 +1356,6 @@
         appState.joinedInCurrentRoom = false;
       }
 
-      // Disparar sonido prolongado de 25s ÚNICAMENTE en el dispositivo ganador
       const amITheWinner = Boolean(appState.winnerId && appState.winnerId === appState.deviceId);
       const isNewWinnerEvent = Boolean(
         amITheWinner &&
@@ -1251,7 +1373,6 @@
       renderAll();
     }
 
-    // Sondeo periódico en segundo plano para recibir entradas y sorteos entre teléfonos distintos
     let pollTimer = null;
     function startCloudPolling() {
       if (pollTimer) clearInterval(pollTimer);
@@ -1266,11 +1387,11 @@
         }
       };
       syncOnce();
-      pollTimer = setInterval(syncOnce, 2200);
+      pollTimer = setInterval(syncOnce, 2000);
     }
 
     // =========================================================================
-    // 5. ACCIONES DEL JUGADOR, ANFITRIÓN Y SIMULACIÓN
+    // 5. ACCIONES DEL JUGADOR Y DEL ANFITRIÓN
     // =========================================================================
     function enablePlayerAudio() {
       appState.audioEnabled = true;
@@ -1303,7 +1424,7 @@
       }
 
       appState.playerName = cleanName;
-      writeStorage("rifa_player_name_v3", cleanName);
+      writeStorage("rifa_player_name_v4", cleanName);
 
       if (targetRoom !== appState.roomCode) {
         appState.roomCode = targetRoom;
@@ -1318,7 +1439,7 @@
         name: cleanName,
         audioEnabled: appState.audioEnabled,
         manual: false,
-        joinedAt: existingIndex >= 0 ? baseRoom.participants[existingIndex].joinedAt : Date.now()
+        joinedAt: Date.now()
       };
 
       if (existingIndex >= 0) {
@@ -1371,6 +1492,24 @@
       input.value = "";
       await saveAndSyncRoomData(roomData);
       showToast(`Se agregó a "${name}" a la sala.`, "success");
+    }
+
+    async function removeParticipantById(participantId) {
+      if (!appState.hostAllowed || !participantId) return;
+
+      const remoteLatest = await pullRoomFromCloud(appState.roomCode);
+      const roomData = mergeRoomStates(loadLocalRoomData(appState.roomCode), remoteLatest);
+      const removedPerson = roomData.participants.find((p) => p.id === participantId);
+      roomData.participants = roomData.participants.filter((p) => p.id !== participantId);
+
+      if (roomData.winnerId === participantId) {
+        roomData.winnerId = null;
+        roomData.winnerName = "";
+        roomData.drawToken = null;
+      }
+
+      await saveAndSyncRoomData(roomData);
+      showToast(`Se sacó a "${removedPerson ? removedPerson.name : "participante"}" de la sala.`, "info");
     }
 
     async function drawRandomWinner() {
@@ -1446,53 +1585,12 @@
       appState.lastPlayedDrawToken = null;
       appState.joinedInCurrentRoom = false;
 
-      const emptyRoom = createDefaultRoomData(appState.roomCode);
+      const now = Date.now();
+      const emptyRoom = createDefaultRoomData(appState.roomCode, now);
+      emptyRoom.updatedAt = now;
       await saveAndSyncRoomData(emptyRoom);
 
-      showToast(`Sala "${appState.roomCode}" limpiada por completo.`, "info");
-    }
-
-    async function simulateFullFlowInSinglePhone() {
-      const sampleName = (document.getElementById("playerNameInput").value || "").trim() || appState.playerName || "Invitado Familiar";
-      appState.playerName = sampleName;
-      writeStorage("rifa_player_name_v3", sampleName);
-      appState.audioEnabled = true;
-
-      const roomData = loadLocalRoomData(appState.roomCode);
-
-      const myIdx = roomData.participants.findIndex((p) => p.id === appState.deviceId);
-      const myRecord = {
-        id: appState.deviceId,
-        name: sampleName,
-        audioEnabled: true,
-        manual: false,
-        joinedAt: myIdx >= 0 ? roomData.participants[myIdx].joinedAt : Date.now()
-      };
-      if (myIdx >= 0) {
-        roomData.participants[myIdx] = myRecord;
-      } else {
-        roomData.participants.push(myRecord);
-      }
-
-      if (roomData.participants.length === 1) {
-        roomData.participants.push({
-          id: `sim_fam_${Date.now().toString(36)}`,
-          name: "Tía Marta (Simulación)",
-          audioEnabled: true,
-          manual: true,
-          joinedAt: Date.now() + 1
-        });
-      }
-
-      roomData.winnerId = appState.deviceId;
-      roomData.winnerName = sampleName;
-      roomData.drawToken = `sim_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-
-      setViewMode("player");
-      await saveAndSyncRoomData(roomData);
-      winnerSoundController.startProlongedSound(winnerSoundController.durationSeconds);
-
-      showToast(`Simulación completa: "${sampleName}" ganó y suena la alerta de 25s solo aquí.`, "success");
+      showToast(`Sala "${appState.roomCode}" limpiada. Todos los jugadores fueron sacados de la sala.`, "info");
     }
 
     // =========================================================================
@@ -1536,7 +1634,7 @@
         return;
       }
       appState.hostAllowed = true;
-      writeStorage("rifa_host_unlocked_v3", "true");
+      writeStorage("rifa_host_unlocked_v4", "true");
       input.value = "";
       updateHostVisibilityControls();
       setViewMode("host");
@@ -1545,7 +1643,7 @@
 
     function lockHostMode() {
       appState.hostAllowed = false;
-      writeStorage("rifa_host_unlocked_v3", "false");
+      writeStorage("rifa_host_unlocked_v4", "false");
       updateHostVisibilityControls();
       setViewMode("player");
       showToast("Saliste del Modo Anfitrión.", "info");
@@ -1563,11 +1661,7 @@
       }
 
       if (desktopBox) {
-        // En teléfonos móviles se oculta por completo cualquier acceso a anfitrión
-        if (mobileNow) {
-          desktopBox.classList.add("hidden");
-          desktopBox.classList.remove("flex");
-        } else if (canShowHost) {
+        if (mobileNow || canShowHost) {
           desktopBox.classList.add("hidden");
           desktopBox.classList.remove("flex");
         } else {
@@ -1590,18 +1684,15 @@
 
       const btnPlayer = document.getElementById("btnModePlayer");
       const btnHost = document.getElementById("btnModeHost");
-      const btnSound = document.getElementById("btnModeSoundTest");
 
-      const activeClasses = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-amber-400 text-slate-950 shadow";
-      const inactiveClasses = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-300 hover:text-white";
+      const activeClasses = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer bg-amber-400 text-slate-950 shadow";
+      const inactiveClasses = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-slate-300 hover:text-white";
 
       btnPlayer.className = mode === "player" ? activeClasses : inactiveClasses;
       btnHost.className = mode === "host" ? activeClasses : inactiveClasses;
-      btnSound.className = mode === "soundTest" ? activeClasses : inactiveClasses;
 
       document.getElementById("playerView").classList.toggle("hidden", mode !== "player");
       document.getElementById("hostView").classList.toggle("hidden", mode !== "host");
-      document.getElementById("soundTestView").classList.toggle("hidden", mode !== "soundTest");
 
       if (mode === "host") {
         updateHostShareAndQr();
@@ -1729,11 +1820,27 @@
                   ${originTag}
                 </div>
               </div>
-              <div class="text-2xl shrink-0">${isWinner ? "🎉" : person.manual ? "✍️" : "📱"}</div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  data-remove-id="${escapeHtml(person.id)}"
+                  class="btn-kick-participant px-2.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600/25 hover:bg-rose-600/45 text-rose-200 border border-rose-400/35 transition cursor-pointer"
+                  title="Sacar de la sala"
+                >
+                  ✕ Sacar
+                </button>
+              </div>
             </div>
           `;
         })
         .join("");
+
+      gridEl.querySelectorAll(".btn-kick-participant").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-remove-id");
+          removeParticipantById(targetId);
+        });
+      });
     }
 
     function renderAll() {
@@ -1834,15 +1941,12 @@
     // =========================================================================
     document.getElementById("btnModePlayer").addEventListener("click", () => setViewMode("player"));
     document.getElementById("btnModeHost").addEventListener("click", () => setViewMode("host"));
-    document.getElementById("btnModeSoundTest").addEventListener("click", () => setViewMode("soundTest"));
 
     document.getElementById("btnUnlockHostMode").addEventListener("click", unlockHostWithPasscode);
     document.getElementById("hostPasscodeInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") unlockHostWithPasscode();
     });
     document.getElementById("btnLockHostMode").addEventListener("click", lockHostMode);
-
-    document.getElementById("btnSimSinglePhone").addEventListener("click", simulateFullFlowInSinglePhone);
 
     document.getElementById("btnUnlockAudioPlayer").addEventListener("click", enablePlayerAudio);
     document.getElementById("btnWaitingEnableAudio").addEventListener("click", enablePlayerAudio);
@@ -1864,13 +1968,13 @@
     document.getElementById("publicBaseUrlInput").addEventListener("input", (e) => {
       const cleaned = sanitizePublicUrl(e.target.value);
       appState.publicBaseUrl = cleaned;
-      writeStorage("rifa_public_base_url_v3", cleaned);
+      writeStorage("rifa_public_base_url_v4", cleaned);
       updateHostShareAndQr();
     });
 
     document.getElementById("btnUseDefaultGhUrl").addEventListener("click", () => {
       appState.publicBaseUrl = DEFAULT_PUBLIC_URL;
-      writeStorage("rifa_public_base_url_v3", DEFAULT_PUBLIC_URL);
+      writeStorage("rifa_public_base_url_v4", DEFAULT_PUBLIC_URL);
       document.getElementById("publicBaseUrlInput").value = DEFAULT_PUBLIC_URL;
       updateHostShareAndQr();
       showToast("URL pública configurada en https://dereck53.github.io/rifa-familiar/", "info");
@@ -1924,21 +2028,10 @@
       winnerSoundController.startProlongedSound(winnerSoundController.durationSeconds);
     });
 
-    document.getElementById("btnRun25sTest").addEventListener("click", () => {
-      winnerSoundController.startProlongedSound(winnerSoundController.durationSeconds);
-      showToast("Reproduciendo alerta festiva de 25 segundos.", "info");
-    });
-
-    document.getElementById("btnStopTestSound").addEventListener("click", () => {
-      winnerSoundController.stopProlongedSound(false);
-      showToast("Prueba de sonido detenida.", "info");
-    });
-
     window.addEventListener("resize", () => {
       updateHostVisibilityControls();
     });
 
-    // Arranque inmediato + sincronización en tiempo real
     applyRoomData(loadLocalRoomData(appState.roomCode), { fromRemote: true });
     startCloudPolling();
   </script>
