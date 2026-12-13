@@ -1073,7 +1073,7 @@
     const initialHostAllowed = !mobileNow && hasHostSession;
 
     const appState = {
-      viewMode: initialHostAllowed && hostParam === HOST_PASSCODE ? "host" : "player",
+      viewMode: initialHostAllowed ? "host" : "player",
       hostAllowed: initialHostAllowed,
       roomCode: initialRoom,
       publicBaseUrl: initialPublicUrl,
@@ -2114,6 +2114,7 @@
       updateHostVisibilityControls();
     });
 
+    updateHostVisibilityControls();
     applyRoomData(loadLocalRoomData(appState.roomCode), { fromRemote: true });
     startCloudPolling();
   </script>
